@@ -18,6 +18,10 @@ type PlanOptions struct {
 	Metric         topology.RoutingMetric `json:"metric,omitempty"`
 	FlowKey        string                 `json:"flow_key,omitempty"`
 	NoPaths        bool                   `json:"no_paths,omitempty"`
+	// Demand optionally supplies a rank x rank payload table (for example
+	// from ZipfDemandMatrix or DirichletDemandMatrix) to All-to-All planners.
+	Demand      *DemandMatrix `json:"-"`
+	DemandScale float64       `json:"demand_scale,omitempty"`
 }
 
 // CollectivePlanner plans one or more collective kinds into an AlgoPlan.
