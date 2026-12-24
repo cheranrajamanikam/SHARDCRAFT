@@ -22,7 +22,8 @@ func (p *HalvingDoublingPlanner) SupportedKinds() []OpKind { return []OpKind{OpA
 
 func (p *HalvingDoublingPlanner) Supports(kind OpKind) bool { return kind == OpAllReduce }
 
-// Plan plans a power-of-two halving-doubling AllReduce.
+// Plan plans a halving-doubling AllReduce. Power-of-two groups use the direct
+// recursive schedule; other sizes fold onto the next power-of-two virtual group.
 func (p *HalvingDoublingPlanner) Plan(op CollectiveOp, topo *topology.TopologyGraph, opts PlanOptions) (*AlgoPlan, error) {
 	if op.Kind != OpAllReduce {
 		return nil, fmt.Errorf("halving-doubling AllReduce planner only supports %s, got %s", OpAllReduce, op.Kind)
@@ -32,12 +33,12 @@ func (p *HalvingDoublingPlanner) Plan(op CollectiveOp, topo *topology.TopologyGr
 		return nil, err
 	}
 	ctx.Op.Reduction = NormalizeReduction(ctx.Op.Reduction)
-	if !IsPowerOfTwo(ctx.P) {
-		return nil, fmt.Errorf("halving-doubling AllReduce requires a power-of-two rank count, got %d", ctx.P)
-	}
 	order, err := ringOrderForContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if !IsPowerOfTwo(ctx.P) {
+		return buildFoldedHDAllReduce(ctx, order), nil
 	}
 	return buildHDAllReducePow2(ctx, order), nil
 }
