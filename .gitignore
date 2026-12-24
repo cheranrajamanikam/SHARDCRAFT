@@ -1,0 +1,22 @@
+# Build outputs
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+web/dist/
+web/node_modules/
+
+# Local runtime state
+.shardcraft-state.json
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
