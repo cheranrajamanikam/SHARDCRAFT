@@ -132,7 +132,13 @@ func (o *RingOrderer) cycleCost(order []int) float64 {
 func (o *RingOrderer) Order() *RingOrder {
 	P := o.P
 	order := make([]int, 0, P)
-	order = append(order, 0)
+	if o.opts.KeepGiven || o.Topo == nil || P <= 1 {
+		for i := 0; i < P; i++ {
+			order = append(order, i)
+		}
+	} else {
+		order = append(order, 0)
+	}
 	if P > 1 && !o.opts.KeepGiven && o.Topo != nil {
 		visited := make([]bool, P)
 		visited[0] = true
