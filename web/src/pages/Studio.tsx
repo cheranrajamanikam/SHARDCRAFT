@@ -9,6 +9,7 @@ import { CommandBar } from '../studio/CommandBar';
 import { GanttTimeline } from '../studio/GanttTimeline';
 import { KpiStrip } from '../studio/KpiStrip';
 import { MfuBreakdown } from '../studio/MfuBreakdown';
+import { ShardyEditor } from '../studio/ShardyEditor';
 import { MfuGauge } from '../studio/MfuGauge';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
@@ -113,6 +114,10 @@ export default function Studio() {
           onSpeedChange={engine.setSpeed}
           className="mt-3"
         />
+
+        <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <ShardyEditor result={engine.result} />
+        </div>
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
