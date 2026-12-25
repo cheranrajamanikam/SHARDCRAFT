@@ -131,6 +131,14 @@ func BuildDoubleBinaryTreePlan(ctx *PlanContext, treeA, treeB *BinaryTree) *Algo
 					dir = 1
 				}
 				t := ctx.Flow(phase, kind, srcPos, dstPos, half, channel)
+				t.Links = append([]string(nil), edge.Links...)
+				if up {
+					for i, j := 0, len(t.Links)-1; i < j; i, j = i+1, j-1 {
+						t.Links[i], t.Links[j] = t.Links[j], t.Links[i]
+					}
+				}
+				t.Hops = edge.Hops
+				t.LatencyNs = edge.LatencyNs
 				t.SliceStart = channel
 				t.SliceCount = 1
 				t.Direction = dir
