@@ -92,10 +92,11 @@ interface SliderRowProps {
   max: number;
   step: number;
   accent?: string;
+  testId?: string;
   onChange: (value: number) => void;
 }
 
-function SliderRow({ id, label, value, display, min, max, step, accent = '#FF2E74', onChange }: SliderRowProps) {
+function SliderRow({ id, label, value, display, min, max, step, accent = '#FF2E74', testId, onChange }: SliderRowProps) {
   return (
     <div className="rounded-xl border border-white/[0.055] bg-black/20 px-3 py-2">
       <div className="flex items-center justify-between text-[10px]">
@@ -109,6 +110,7 @@ function SliderRow({ id, label, value, display, min, max, step, accent = '#FF2E7
       <input
         id={id}
         type="range"
+        data-testid={testId}
         min={min}
         max={max}
         step={step}
@@ -156,7 +158,7 @@ export function ChaosDrawer({ engine, open, onOpenChange }: ChaosDrawerProps) {
   const maxRank = Math.max(0, result.summary.ranks - 1);
   const active = isChaosActive(chaosConfig);
   const impact = result.chaos;
-  const presetButtons = CHAOS_PRESETS.filter((p) => p.id !== 'moe-hot-expert');
+  const presetButtons = CHAOS_PRESETS;
   const stragglerRank = Math.min(chaosConfig.stragglerRank, maxRank);
 
   return (
@@ -324,6 +326,62 @@ export function ChaosDrawer({ engine, open, onOpenChange }: ChaosDrawerProps) {
               </div>
             ) : null}
 
+            {/* MoE hot-expert Zipf skew */}
+            <div className="rounded-xl border border-[#F59E0B]/15 bg-[#F59E0B]/[0.035] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-[11px] font-semibold text-white/86">
+                  <Flame size={13} className="text-[#F59E0B]" />
+                  MoE Hot-Expert Zipf skew
+                </span>
+                <span
+                  className={[
+                    'sc-mono rounded-full border px-2 py-0.5 text-[8px]',
+                    chaosConfig.moeSkew > 0
+                      ? 'border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FCD34D]'
+                      : 'border-white/[0.07] bg-black/20 text-white/34',
+                  ].join(' ')}
+                >
+                  {chaosConfig.moeSkew > 0 ? `alpha ${chaosConfig.moeSkew.toFixed(2)}` : 'off'}
+                </span>
+              </div>
+              <p className="sc-prose mt-1 text-[9.5px] leading-snug text-white/38">
+                Zipf token routing concentrates dispatch traffic onto the hottest expert rank and cascades
+                bubbles across peer barriers.
+              </p>
+              <div className="mt-2">
+                <SliderRow
+                  id="chaos-moe-skew"
+                  testId="moe-skew-slider"
+                  label="Hot-expert skew (Zipf alpha)"
+                  value={chaosConfig.moeSkew}
+                  display={chaosConfig.moeSkew > 0 ? chaosConfig.moeSkew.toFixed(2) : 'no skew'}
+                  min={0}
+                  max={2.5}
+                  step={0.05}
+                  accent="#F59E0B"
+                  onChange={(value) => updateChaos({ moeSkew: value < 0.05 ? 0 : value })}
+                />
+              </div>
+              {chaosConfig.moeSkew > 0 ? (
+                <div className="mt-2 rounded-lg border border-white/[0.055] bg-black/25 px-2.5 py-2" data-testid="moe-skew-readout">
+                  <div className="flex items-center justify-between text-[9.5px]">
+                    <span className="sc-mono-caps text-[7.5px] text-white/34">Hot expert traffic share</span>
+                    <span className="sc-mono font-semibold tabular-nums text-[#FCD34D]">
+                      {(impact.hotExpertPct ?? Math.min(82, (0.3 + (chaosConfig.moeSkew / 1.3) * 0.16) * 100)).toFixed(0)}%
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FF2E74] transition-[width] duration-300"
+                      style={{
+                        width: `${Math.max(4, impact.hotExpertPct ?? Math.min(82, (0.3 + (chaosConfig.moeSkew / 1.3) * 0.16) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
             <ToggleRow
               id="link-failure"
               label="Link failure"
@@ -452,6 +510,49 @@ export function ChaosDrawer({ engine, open, onOpenChange }: ChaosDrawerProps) {
                 Cascading ranks <span className="text-[#FF8FB3]">{impact.cascadingRanks.length}</span>
               </span>
             </div>
+
+            {impact.bubbles.length > 0 ? (
+              <div
+                className="mt-3 rounded-xl border border-[#FF2E74]/15 bg-[#FF0F5B]/[0.04] p-2.5"
+                data-testid="cascading-bubble-readout"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="sc-mono-caps text-[7.5px] text-[#FF8FB3]/75">Live cascading bubbles</p>
+                  <span className="sc-mono text-[8px] text-white/36">
+                    {impact.bubbles.length} bubble{impact.bubbles.length === 1 ? '' : 's'} ?{' '}
+                    {impact.bubbles.filter((b) => b.cascaded).length} cascaded
+                  </span>
+                </div>
+                <ul className="mt-2 space-y-1">
+                  {impact.bubbles.slice(0, 6).map((bubble, index) => (
+                    <li
+                      key={`${bubble.rank}-${bubble.cause}-${index}`}
+                      className="flex items-center gap-2 rounded-lg border border-white/[0.045] bg-black/20 px-2 py-1.5"
+                    >
+                      <span className="sc-mono shrink-0 rounded-md border border-[#FF2E74]/25 bg-[#FF0F5B]/10 px-1.5 py-0.5 text-[8px] font-semibold text-[#FF8FB3]">
+                        R{bubble.rank}
+                      </span>
+                      <span className="sc-mono min-w-0 flex-1 truncate text-[8.5px] text-white/62" title={bubble.cause}>
+                        {bubble.cause}
+                      </span>
+                      {bubble.cascaded ? (
+                        <span className="sc-mono shrink-0 rounded-full border border-[#F59E0B]/25 bg-[#F59E0B]/10 px-1.5 py-0.5 text-[7px] uppercase tracking-[0.08em] text-[#FCD34D]">
+                          cascaded
+                        </span>
+                      ) : null}
+                      <span className="sc-mono hidden shrink-0 text-[8px] tabular-nums text-white/38 sm:inline">
+                        {formatMs(bubble.stallNs)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {impact.bubbles.length > 6 ? (
+                  <p className="sc-mono mt-1.5 text-[8px] text-white/30">
+                    +{impact.bubbles.length - 6} more bubbles across the fabric
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
 
             {impact.active && impact.faults.length > 0 ? (
               <ul className="mt-3 space-y-1.5">
