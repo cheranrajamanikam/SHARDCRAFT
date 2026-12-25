@@ -2,7 +2,10 @@ import { Github } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DottedMatrixEmblem, ShardcraftMark } from '../brand/Logo';
 import LanyardBadge from './LanyardBadge';
-import { GITHUB_URL, studioHref } from '../../lib/routes';
+import { PRESETS } from '../../offline';
+import { GITHUB_URL, defaultStudioHref, studioPresetHref } from '../../lib/routes';
+
+const presetById = (id: string) => PRESETS.find((p) => p.id === id) ?? PRESETS[0];
 
 const FOOTER_COLUMNS: { heading: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
@@ -11,34 +14,34 @@ const FOOTER_COLUMNS: { heading: string; links: { label: string; href: string; e
       { label: 'Compiler flow', href: '#compiler' },
       { label: 'Workload library', href: '#topologies' },
       { label: 'Collective router', href: '#collectives' },
-      { label: 'Launch Studio', href: studioHref({ preset: 'llama-405b', topology: 'nvl72' }) },
+      { label: 'Launch Studio', href: defaultStudioHref() },
     ],
   },
   {
     heading: 'Workloads',
     links: [
-      { label: 'Llama-405B 3D Parallel', href: studioHref({ preset: 'llama-405b', topology: 'nvl72', algorithm: 'pat' }) },
-      { label: 'DeepSeek-V3 MoE', href: studioHref({ preset: 'deepseek-moe', topology: 'nvl72', algorithm: 'pairwise-alltoall' }) },
-      { label: '1M-Context Ring', href: studioHref({ preset: 'long-context-ring', topology: 'nvl72', algorithm: 'ring' }) },
-      { label: 'Ironwood-256 Torus', href: studioHref({ preset: 'ironwood-256', topology: 'ironwood-256', algorithm: 'pat' }) },
+      { label: 'Llama-405B 3D Parallel', href: studioPresetHref(presetById('llama-405b')) },
+      { label: 'DeepSeek-V3 MoE', href: studioPresetHref(presetById('deepseek-moe')) },
+      { label: '1M-Context Ring', href: studioPresetHref(presetById('long-context-ring')) },
+      { label: 'Ironwood-256 Torus', href: studioPresetHref(presetById('ironwood-256')) },
     ],
   },
   {
     heading: 'Fabric specs',
     links: [
-      { label: 'GB300 NVL72 · 130 TB/s', href: studioHref({ preset: 'llama-405b', topology: 'nvl72', view: 'mesh' }) },
-      { label: 'Ironwood · 1.2 TB/s ICI', href: studioHref({ preset: 'ironwood-256', topology: 'ironwood-256', view: 'mesh' }) },
-      { label: 'Dragonfly · All-All', href: studioHref({ preset: 'hpc-3d-fft', topology: 'dragonfly-64', view: 'collectives' }) },
-      { label: 'Chaos lab presets', href: studioHref({ preset: 'moe-hot-expert', chaos: 'moe-skew', view: 'chaos' }) },
+      { label: 'GB300 NVL72 - 130 TB/s', href: studioPresetHref(presetById('llama-405b'), { view: 'mesh' }) },
+      { label: 'Ironwood - 1.2 TB/s ICI', href: studioPresetHref(presetById('ironwood-256'), { view: 'mesh' }) },
+      { label: 'Dragonfly - All-All', href: studioPresetHref(presetById('hpc-3d-fft'), { view: 'collectives' }) },
+      { label: 'Chaos lab presets', href: studioPresetHref(presetById('moe-hot-expert'), { chaos: 'moe-skew', view: 'chaos' }) },
     ],
   },
   {
     heading: 'Resources',
     links: [
       { label: 'GitHub repository', href: GITHUB_URL, external: true },
-      { label: 'Perfetto trace export', href: studioHref({ preset: 'llama-405b', view: 'export' }) },
-      { label: 'Shardy IR editor', href: studioHref({ preset: 'shardy-playground', view: 'shardy' }) },
-      { label: 'Overlap Gantt', href: studioHref({ preset: 'llama-405b', view: 'gantt' }) },
+      { label: 'Perfetto trace export', href: defaultStudioHref({ view: 'export' }) },
+      { label: 'Shardy IR editor', href: studioPresetHref(presetById('shardy-playground'), { view: 'shardy' }) },
+      { label: 'Overlap Gantt', href: defaultStudioHref({ view: 'gantt' }) },
     ],
   },
 ];
@@ -73,7 +76,7 @@ export function SiteFooter() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                to={studioHref({ preset: 'llama-405b', topology: 'nvl72', algorithm: 'pat' })}
+                to={defaultStudioHref()}
                 className="inline-flex items-center rounded-full bg-[#FF0F5B] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_0_40px_-14px_rgba(255,15,91,0.95)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FF2E74]"
               >
                 Launch 3D Studio

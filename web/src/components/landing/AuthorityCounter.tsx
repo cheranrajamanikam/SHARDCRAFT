@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, MousePointer2, Sparkles } from 'lucide-react';
 import RollUpCounter from '../motion/RollUpCounter';
-import { studioHref } from '../../lib/routes';
+import { defaultStudioHref } from '../../lib/routes';
 
 interface CursorAccent {
   name: string;
@@ -131,7 +131,7 @@ export function AuthorityCounter() {
 
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              to={studioHref({ preset: 'llama-405b', topology: 'nvl72', algorithm: 'pat' })}
+              to={defaultStudioHref()}
               className="group inline-flex items-center gap-2.5 rounded-full bg-[#09090C] px-7 py-3.5 text-[14px] font-semibold text-white shadow-[0_18px_40px_-18px_rgba(9,9,12,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FF0F5B] hover:shadow-[0_20px_46px_-16px_rgba(255,15,91,0.75)]"
             >
               Launch 3D Studio

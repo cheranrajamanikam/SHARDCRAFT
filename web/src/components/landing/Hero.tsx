@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Activity, ArrowRight, Sparkles } from 'lucide-react';
-import { studioHref } from '../../lib/routes';
+import { defaultStudioHref } from '../../lib/routes';
 import HeroStatCards from './HeroStatCards';
 
 const HERO_STATS = [
@@ -26,8 +26,8 @@ const item = {
  * pitch, dual CTAs, and hard-number proof points.
  */
 export function HeroEditorial() {
-  const primaryTarget = studioHref({ preset: 'llama-405b', topology: 'nvl72', algorithm: 'pat' });
-  const traceTarget = studioHref({ preset: 'llama-405b', view: 'gantt' });
+  const primaryTarget = defaultStudioHref();
+  const traceTarget = defaultStudioHref({ view: 'gantt' });
 
   return (
     <motion.div

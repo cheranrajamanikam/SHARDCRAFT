@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { ALGORITHM_META, PRESETS, getTopology } from '../../offline';
 import type { PresetCategory, WorkloadPreset } from '../../types';
-import { studioHref } from '../../lib/routes';
+import { studioPresetHref } from '../../lib/routes';
 
 const CATEGORY_STYLE: Record<PresetCategory, { icon: typeof Cpu; text: string; bg: string; border: string }> = {
   Training: { icon: Cpu, text: 'text-[#FF6B9C]', bg: 'bg-[#FF0F5B]/10', border: 'border-[#FF0F5B]/25' },
@@ -45,7 +45,7 @@ function MarqueeCard({ preset, rowIndex, cardIndex }: { preset: WorkloadPreset; 
 
   return (
     <Link
-      to={studioHref({ preset: preset.id, topology: preset.topology, algorithm: preset.algorithm })}
+      to={studioPresetHref(preset)}
       data-preset-id={preset.id}
       aria-label={`Open ${preset.name} in Studio`}
       className="group relative flex w-[302px] shrink-0 flex-col overflow-hidden rounded-[1.4rem] border border-white/[0.075] bg-[linear-gradient(155deg,rgba(19,23,26,0.95),rgba(7,9,11,0.98))] p-4 text-left shadow-[0_26px_60px_-38px_rgba(0,0,0,0.95)] transition-all duration-400 hover:-translate-y-1 hover:border-[#FF2E74]/45 hover:shadow-[0_30px_70px_-38px_rgba(255,15,91,0.55)] sm:w-[336px] sm:p-5"

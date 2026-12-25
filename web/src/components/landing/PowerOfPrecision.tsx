@@ -11,7 +11,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { PRESETS } from '../../offline';
-import { studioHref } from '../../lib/routes';
+import { studioPresetHref } from '../../lib/routes';
 
 const df = (v: number) => v.toFixed(2);
 
@@ -76,7 +76,7 @@ export function PowerOfPrecision() {
               </div>
 
               <Link
-                to={studioHref({ preset: preset.id, topology: preset.topology, algorithm: preset.algorithm, view: 'gantt' })}
+                to={studioPresetHref(preset, { view: 'gantt' })}
                 className="group mt-8 inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 py-2.5 text-[13px] font-semibold text-white/85 backdrop-blur-xl transition-all duration-300 hover:border-[#FF2E74]/45 hover:bg-white/[0.08] hover:text-white"
               >
                 Verify the numbers in Studio
@@ -343,7 +343,7 @@ export function PowerOfPrecision() {
 
               <div className="mt-auto pt-5">
                 <Link
-                  to={studioHref({ preset: preset.id, topology: preset.topology, algorithm: preset.algorithm, view: 'collectives' })}
+                  to={studioPresetHref(preset, { view: 'collectives' })}
                   className="group flex w-full items-center justify-center gap-2 rounded-full border border-[#FF2E74]/30 bg-[#FF0F5B]/10 px-4 py-2.5 text-[12.5px] font-semibold text-[#FFB3CB] transition-all duration-300 hover:bg-[#FF0F5B] hover:text-white"
                 >
                   Inspect link telemetry

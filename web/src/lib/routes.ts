@@ -1,3 +1,5 @@
+import type { WorkloadPreset } from '../types';
+
 export const GITHUB_URL = 'https://github.com/cheranrajamanikam/SHARDCRAFT';
 
 export interface StudioQuery {
@@ -22,6 +24,34 @@ export function studioHref(query: StudioQuery = {}): string {
   return search ? `/studio?${search}` : '/studio';
 }
 
+/** Default SHARDCRAFT Studio deep-link: Llama-405B on NVL72 with PAT routing. */
+export const DEFAULT_STUDIO_QUERY: StudioQuery = {
+  preset: 'llama-405b',
+  topology: 'nvl72',
+  algorithm: 'pat',
+};
+
+/** Deep link that launches the Studio with the flagship preset pre-loaded. */
+export function defaultStudioHref(extra: Omit<StudioQuery, 'preset' | 'topology' | 'algorithm'> = {}): string {
+  return studioHref({ ...DEFAULT_STUDIO_QUERY, ...extra });
+}
+
+/**
+ * Deep link for a catalog workload. Automatically carries the workload's
+ * canonical topology and preferred collective algorithm into the Studio.
+ */
+export function studioPresetHref(
+  preset: Pick<WorkloadPreset, 'id' | 'topology' | 'algorithm'>,
+  extra: Omit<StudioQuery, 'preset' | 'topology' | 'algorithm'> = {},
+): string {
+  return studioHref({
+    preset: preset.id,
+    topology: preset.topology,
+    algorithm: preset.algorithm,
+    ...extra,
+  });
+}
+
 export interface LandingNavItem {
   label: string;
   href: string;
@@ -32,5 +62,5 @@ export const LANDING_NAV_ITEMS: LandingNavItem[] = [
   { label: 'Compiler', href: '#compiler' },
   { label: 'Topologies', href: '#topologies' },
   { label: 'Collectives', href: '#collectives' },
-  { label: 'Studio', href: '/studio' },
+  { label: 'Studio', href: defaultStudioHref() },
 ];

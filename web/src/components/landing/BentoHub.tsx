@@ -8,7 +8,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { studioHref } from '../../lib/routes';
+import { defaultStudioHref } from '../../lib/routes';
 import IsoChipBadge from './IsoChipBadge';
 
 interface BentoCard {
@@ -282,7 +282,7 @@ export function BentoHub() {
             </div>
 
             <Link
-              to={studioHref({ preset: 'llama-405b', topology: 'nvl72', algorithm: 'pat' })}
+              to={defaultStudioHref()}
               className="group relative mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-[#FF0F5B] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_0_46px_-14px_rgba(255,15,91,1)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FF2E74]"
             >
               Open Core in Studio

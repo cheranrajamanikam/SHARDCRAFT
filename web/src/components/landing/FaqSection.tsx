@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Github, Plus } from 'lucide-react';
-import { GITHUB_URL, studioHref } from '../../lib/routes';
+import { GITHUB_URL, defaultStudioHref } from '../../lib/routes';
 
 interface FaqItem {
   question: string;
@@ -116,7 +116,7 @@ export function FaqSection() {
                     <ArrowUpRight size={14} strokeWidth={2.3} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                   <Link
-                    to={studioHref({ preset: 'llama-405b', topology: 'nvl72' })}
+                    to={defaultStudioHref()}
                     className="inline-flex items-center justify-between rounded-full border border-[#E2E6EE] px-4 py-2.5 text-[12.5px] font-semibold text-[#3F4450] transition-colors hover:border-[#09090C] hover:text-[#09090C]"
                   >
                     Skip ahead to Studio

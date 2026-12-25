@@ -48,7 +48,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     ],
     tags: ['PAT', 'NVLS', 'All-to-All', 'NVLink 5'],
     accent: 'lime',
-    studioQuery: { preset: 'deepseek-v3', topology: 'nvl72', algorithm: 'auto', view: 'collectives' },
+    studioQuery: { preset: 'deepseek-moe', topology: 'nvl72', algorithm: 'pairwise-alltoall', view: 'collectives' },
     previewLabel: 'Live collective flow preview',
   },
   {

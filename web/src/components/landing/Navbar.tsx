@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Github, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { DottedMatrixEmblem, ShardcraftMark } from '../brand/Logo';
-import { GITHUB_URL, studioHref } from '../../lib/routes';
+import { GITHUB_URL, defaultStudioHref } from '../../lib/routes';
 
 const CENTER_LINKS = [
   { label: 'Compiler', href: '#compiler' },
   { label: 'Topologies', href: '#topologies' },
   { label: 'Collectives', href: '#collectives' },
-  { label: 'Studio', href: '/studio' },
+  { label: 'Studio', href: defaultStudioHref() },
 ] as const;
 
 export interface NavbarProps {
@@ -22,7 +22,7 @@ export interface NavbarProps {
  * mesh mark, SHARD/CRAFT wordmark, editorial center links, GitHub link, and a
  * glassmorphic pill CTA with a circular crimson arrow badge.
  */
-export function Navbar({ studioTarget = studioHref() }: NavbarProps) {
+export function Navbar({ studioTarget = defaultStudioHref() }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
