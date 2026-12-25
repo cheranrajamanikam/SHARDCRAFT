@@ -13,6 +13,7 @@ import { MfuBreakdown } from '../studio/MfuBreakdown';
 import { ShardyEditor } from '../studio/ShardyEditor';
 import { ShardyRounds } from '../studio/ShardyRounds';
 import { MfuGauge } from '../studio/MfuGauge';
+import { PerfTable } from '../studio/PerfTable';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
 import { STUDIO_VIEW_LABELS } from '../studio/types';
@@ -124,6 +125,8 @@ export default function Studio() {
             <HbmBar hbm={engine.result.hbm} />
           </div>
         </div>
+
+        <PerfTable result={engine.result} className="mt-3" />
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
