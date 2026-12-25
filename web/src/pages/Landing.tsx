@@ -3,6 +3,8 @@ import EcosystemStrip from '../components/landing/EcosystemStrip';
 import EngineFlow from '../components/landing/EngineFlow';
 import BentoHub from '../components/landing/BentoHub';
 import PresetMarquee from '../components/landing/PresetMarquee';
+import AuthorityCounter from '../components/landing/AuthorityCounter';
+import PowerOfPrecision from '../components/landing/PowerOfPrecision';
 import HowItWorks from '../components/landing/HowItWorks';
 import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
@@ -21,6 +23,8 @@ export default function Landing() {
         <HowItWorks />
         <BentoHub />
         <PresetMarquee />
+        <AuthorityCounter />
+        <PowerOfPrecision />
       </main>
     </div>
   );
