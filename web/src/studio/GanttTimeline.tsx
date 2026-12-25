@@ -221,11 +221,42 @@ export function GanttTimeline({
       ctx.fillText(`R${rank}`, plotX - 8, y + rowH / 2);
     }
 
-    // Task bars clipped to plot area
+    // Task bars + overlays clipped to plot area
     ctx.save();
     ctx.beginPath();
     ctx.rect(plotX, plotY, plotW, plotH);
     ctx.clip();
+
+    // Exposed communication gap bands (crimson vertical washes)
+    for (const win of gantt.exposedWindows) {
+      const x1 = timeToX(win.startMs);
+      const x2 = timeToX(win.startMs + win.durationMs);
+      if (x2 < plotX || x1 > plotX + plotW) continue;
+      const gx = Math.max(plotX, x1);
+      const gw = Math.max(1.5, Math.min(plotX + plotW, x2) - gx);
+      const wash = ctx.createLinearGradient(0, plotY, 0, plotY + plotH);
+      wash.addColorStop(0, 'rgba(255, 46, 116, 0.16)');
+      wash.addColorStop(1, 'rgba(255, 46, 116, 0.05)');
+      ctx.fillStyle = wash;
+      ctx.fillRect(gx, plotY, gw, plotH);
+      ctx.strokeStyle = 'rgba(255, 46, 116, 0.5)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(gx) + 0.5, plotY);
+      ctx.lineTo(Math.round(gx) + 0.5, plotY + plotH);
+      ctx.moveTo(Math.round(gx + gw) - 0.5, plotY);
+      ctx.lineTo(Math.round(gx + gw) - 0.5, plotY + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (gw > 46) {
+        ctx.font = '7.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = 'rgba(255, 143, 179, 0.88)';
+        ctx.fillText('EXPOSED GAP', gx + 4, plotY + 3);
+      }
+    }
 
     const tasksByRank = new Map<number, typeof gantt.tasks>();
     for (const task of gantt.tasks) {
@@ -283,6 +314,45 @@ export function GanttTimeline({
       }
     }
 
+    // Crimson pipeline / straggler bubbles
+    for (const bubble of gantt.bubbles) {
+      const bx1 = timeToX(bubble.startMs);
+      const bx2 = timeToX(bubble.startMs + bubble.durationMs);
+      if (bx2 < plotX || bx1 > plotX + plotW) continue;
+      const rowIdx = rankList.indexOf(bubble.rank);
+      const lane = rowIdx >= 0 ? rowIdx : 0;
+      const cx = clamp((bx1 + bx2) / 2, plotX + 8, plotX + plotW - 8);
+      const cy = plotY + lane * rowH + rowH * 0.5;
+      const rx = clamp((bx2 - bx1) / 2 + 6, 9, 22);
+      const ry = clamp(rowH * 0.34, 7, 11);
+      const pulse = 0.72 + 0.28 * Math.sin(playbackTimeMs * 0.9 + lane);
+      ctx.save();
+      ctx.shadowColor = `rgba(255, 46, 116, ${0.65 * pulse})`;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = 'rgba(255, 15, 91, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 227, 236, 0.92)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      // Exclamation glyph
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', cx, cy + 0.5);
+      // Cause caption
+      const caption = bubble.cause.length > 18 ? `${bubble.cause.slice(0, 17)}...` : bubble.cause;
+      ctx.font = '7.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      const capX = clamp(cx + rx + 4, plotX + 4, plotX + plotW - 90);
+      ctx.fillStyle = 'rgba(255, 143, 179, 0.88)';
+      ctx.fillText(caption, capX, cy - ry + 2);
+    }
+
     // Playhead
     const playX = timeToX(clamp(playbackTimeMs, 0, stepMs));
     if (playX >= plotX && playX <= plotX + plotW) {
@@ -315,9 +385,7 @@ export function GanttTimeline({
       const rank = rankList[clamp(row, 0, rankList.length - 1)];
       const t = start + ((hoverPos.x - plotX) / plotW) * span;
       const hit = (tasksByRank.get(rank) ?? []).find(
-        (task) => t >= task.startMs && t <= task.startMs + task.durationMs && task.stream !== 'compute'
-          ? true
-          : t >= task.startMs && t <= task.startMs + task.durationMs,
+        (task) => t >= task.startMs && t <= task.startMs + task.durationMs,
       );
       if (hit) {
         const text = `${hit.label} · ${hit.durationMs.toFixed(2)} ms · R${hit.rank}`;
@@ -423,6 +491,9 @@ export function GanttTimeline({
         </div>
 
         <div className="flex items-center gap-1.5">
+          <span className="sc-mono hidden items-center gap-1 rounded-full border border-[#FF2E74]/22 bg-[#FF0F5B]/8 px-2 py-1 text-[8.5px] text-[#FF8FB3] md:inline-flex">
+            {gantt.exposedWindows.length} gaps &middot; {gantt.bubbles.length} bubbles
+          </span>
           <span className="sc-mono hidden rounded-full border border-white/[0.07] bg-black/25 px-2 py-1 text-[8.5px] text-white/42 sm:inline">
             {zoom.toFixed(1)}× · {viewStart.toFixed(1)}–{(viewStart + viewSpan).toFixed(1)} ms
           </span>
