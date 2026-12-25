@@ -21,6 +21,7 @@ import type { StudioEngine } from './useStudioEngine';
 
 export interface CommandBarProps {
   engine: StudioEngine;
+  onOpenScorecard?: () => void;
 }
 
 /**
@@ -28,7 +29,7 @@ export interface CommandBarProps {
  * workload preset / fabric topology / collective algorithm selectors, and
  * quick export actions. Sticky under the Studio header.
  */
-export function CommandBar({ engine }: CommandBarProps) {
+export function CommandBar({ engine, onOpenScorecard }: CommandBarProps) {
   const {
     presetId,
     topologyId,
@@ -234,7 +235,12 @@ export function CommandBar({ engine }: CommandBarProps) {
         </button>
         <button
           type="button"
-          onClick={() => setView('export')}
+          onClick={() => {
+            if (onOpenScorecard) onOpenScorecard();
+            else setView('export');
+          }}
+          data-testid="command-scorecard"
+          aria-label="Preview and copy scorecard Markdown"
           className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.035] px-2.5 text-[11px] font-medium text-white/62 transition-colors hover:border-[#B4F558]/35 hover:bg-white/[0.07] hover:text-white"
           title="Open scorecard exports"
         >

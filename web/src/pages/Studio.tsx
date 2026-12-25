@@ -17,6 +17,7 @@ import { ShardyRounds } from '../studio/ShardyRounds';
 import { MfuGauge } from '../studio/MfuGauge';
 import { ParetoSweep } from '../studio/ParetoSweep';
 import { PerfettoExport } from '../studio/PerfettoExport';
+import { ScorecardCard, ScorecardModal } from '../studio/ScorecardModal';
 import { PerfTable } from '../studio/PerfTable';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
@@ -33,6 +34,7 @@ export default function Studio() {
   const activeView = engine.view;
   const activePreset = PRESETS.find((p) => p.id === engine.presetId) ?? PRESETS[0];
   const [chaosOpen, setChaosOpen] = useState(false);
+  const [scorecardOpen, setScorecardOpen] = useState(false);
 
   useEffect(() => {
     if (activeView === 'chaos') setChaosOpen(true);
@@ -80,7 +82,7 @@ export default function Studio() {
       <StudioRail active={activeView} onChange={engine.setView} />
 
       <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-4 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
-        <CommandBar engine={engine} />
+        <CommandBar engine={engine} onOpenScorecard={() => setScorecardOpen(true)} />
 
         <KpiStrip result={engine.result} />
 
@@ -148,7 +150,10 @@ export default function Studio() {
           />
         </div>
 
-        <PerfettoExport result={engine.result} className="mt-3" />
+        <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+          <PerfettoExport result={engine.result} />
+          <ScorecardCard result={engine.result} onOpen={() => setScorecardOpen(true)} />
+        </div>
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
@@ -160,6 +165,12 @@ export default function Studio() {
           </div>
         </div>
       </main>
+
+      <ScorecardModal
+        result={engine.result}
+        open={scorecardOpen}
+        onClose={() => setScorecardOpen(false)}
+      />
 
       <ChaosDrawer
         engine={engine}
