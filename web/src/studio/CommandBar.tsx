@@ -16,6 +16,7 @@ import {
   TOPOLOGIES,
   getTopology,
 } from '../offline';
+import { usePerfettoDownload } from './PerfettoExport';
 import type { StudioEngine } from './useStudioEngine';
 
 export interface CommandBarProps {
@@ -41,6 +42,7 @@ export function CommandBar({ engine }: CommandBarProps) {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
+  const perfetto = usePerfettoDownload(engine.result);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const topo = getTopology(topologyId);
 
@@ -217,12 +219,18 @@ export function CommandBar({ engine }: CommandBarProps) {
       <div className="order-5 ml-auto flex items-center gap-1.5">
         <button
           type="button"
-          onClick={() => setView('export')}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.035] px-2.5 text-[11px] font-medium text-white/62 transition-colors hover:border-[#FF2E74]/35 hover:bg-white/[0.07] hover:text-white"
-          title="Download Perfetto trace"
+          onClick={() => {
+            setView('export');
+            void perfetto.download();
+          }}
+          disabled={perfetto.status === 'working'}
+          data-testid="command-perfetto"
+          aria-label="Download Perfetto trace JSON"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.035] px-2.5 text-[11px] font-medium text-white/62 transition-colors hover:border-[#FF2E74]/35 hover:bg-white/[0.07] hover:text-white disabled:cursor-wait disabled:opacity-50"
+          title={perfetto.status === 'working' ? 'Building Perfetto trace...' : 'Download Perfetto trace'}
         >
           <Download size={13} />
-          <span className="hidden xl:inline">Perfetto</span>
+          <span className="hidden xl:inline">{perfetto.status === 'working' ? 'Tracing...' : 'Perfetto'}</span>
         </button>
         <button
           type="button"
