@@ -7,6 +7,7 @@ import AuthorityCounter from '../components/landing/AuthorityCounter';
 import PowerOfPrecision from '../components/landing/PowerOfPrecision';
 import CapabilitiesBento from '../components/landing/CapabilitiesBento';
 import FaqSection from '../components/landing/FaqSection';
+import SiteFooter from '../components/landing/SiteFooter';
 import HowItWorks from '../components/landing/HowItWorks';
 import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
@@ -30,6 +31,7 @@ export default function Landing() {
         <CapabilitiesBento />
         <FaqSection />
       </main>
+      <SiteFooter />
     </div>
   );
 }
