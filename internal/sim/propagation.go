@@ -316,6 +316,7 @@ func (s *Simulator) RunPlan(plan *collectives.AlgoPlan) (*SimulationResult, erro
 		return nil, err
 	}
 	s.Clock.Reset()
+	s.Clock.On(EventRoundStart, s.onRoundStart)
 	baseModifiers := append([]func(*FlowRequest){}, s.Modifiers...)
 	s.Modifiers = append([]func(*FlowRequest){}, baseModifiers...)
 	for _, hook := range s.RunHooks {
