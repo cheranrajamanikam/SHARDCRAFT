@@ -213,7 +213,7 @@ func tensorShardedBytes(t *ir.TensorNode, ts ir.TensorSharding, mesh ir.DeviceMe
 			if !ok || m.Size <= 1 {
 				continue
 			}
-			if extent > 0 && extent%m.Size == 0 {
+			if extent > 0 && extent%int64(m.Size) == 0 {
 				div *= m.Size
 			}
 		}
