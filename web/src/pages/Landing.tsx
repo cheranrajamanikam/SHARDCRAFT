@@ -1,4 +1,5 @@
 import Hero from '../components/landing/Hero';
+import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
 import { ObsidianGrid } from '../components/motion/ObsidianGrid';
 
@@ -9,6 +10,7 @@ export default function Landing() {
       <Navbar />
       <main className="relative z-10">
         <Hero />
+        <ManifestoBand />
       </main>
     </div>
   );
