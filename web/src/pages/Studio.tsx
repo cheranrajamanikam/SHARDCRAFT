@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
 import { AxisRibbon } from '../studio/AxisRibbon';
+import { BeforeAfterBar } from '../studio/BeforeAfterBar';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
 import { KpiStrip } from '../studio/KpiStrip';
@@ -94,6 +95,7 @@ export default function Studio() {
           <aside aria-label="MFU cockpit" className="flex flex-col gap-3">
             <MfuGauge result={engine.result} />
             <MfuBreakdown breakdown={engine.result.breakdown} />
+            <BeforeAfterBar beforeAfter={engine.result.beforeAfter} />
           </aside>
         </div>
 
