@@ -84,7 +84,7 @@ func hardwareForOp(g *ir.ComputationGraph, op *ir.GraphOp, hw HardwareSpec) (pea
 				dt = string(t.DType)
 			}
 		}
-		if dt == "fp8" || dt == "e4m3fn" || dt == "e5m2" {
+		if dt == "FP8" || dt == "fp8" || dt == "e4m3fn" || dt == "e5m2" {
 			if hw.FP8TFLOPS > 0 {
 				peakTFLOPS = hw.FP8TFLOPS
 			}
