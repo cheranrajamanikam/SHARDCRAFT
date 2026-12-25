@@ -70,6 +70,7 @@ type Simulator struct {
 	router    *collectives.DeviceRouter
 	Modifiers []func(*FlowRequest)
 	RNG       *SeededRNG
+	RunHooks  []func(*Simulator)
 
 	currentPlan *collectives.AlgoPlan
 	rounds      []RoundTiming
@@ -314,6 +315,11 @@ func (s *Simulator) RunPlan(plan *collectives.AlgoPlan) (*SimulationResult, erro
 		return nil, err
 	}
 	s.Clock.Reset()
+	baseModifiers := append([]func(*FlowRequest){}, s.Modifiers...)
+	s.Modifiers = append([]func(*FlowRequest){}, baseModifiers...)
+	for _, hook := range s.RunHooks {
+		hook(s)
+	}
 	s.currentPlan = plan
 	s.rounds = nil
 	s.flows = nil
