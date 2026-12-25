@@ -6,6 +6,7 @@ import { BandwidthChart } from '../studio/BandwidthChart';
 import { BeforeAfterBar } from '../studio/BeforeAfterBar';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
+import { GanttTimeline } from '../studio/GanttTimeline';
 import { KpiStrip } from '../studio/KpiStrip';
 import { MfuBreakdown } from '../studio/MfuBreakdown';
 import { MfuGauge } from '../studio/MfuGauge';
@@ -101,6 +102,13 @@ export default function Studio() {
         </div>
 
         <BandwidthChart result={engine.result} className="mt-3" />
+
+        <GanttTimeline
+          result={engine.result}
+          playbackTimeMs={engine.playbackTimeMs}
+          onScrub={engine.setPlaybackTime}
+          className="mt-3"
+        />
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
