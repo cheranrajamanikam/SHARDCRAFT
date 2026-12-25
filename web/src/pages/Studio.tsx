@@ -1,16 +1,64 @@
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
+
+/**
+ * SHARDCRAFT Studio shell. A matte obsidian cockpit with a subtle
+ * emerald-smoke atmospheric backdrop; child modules dock into the main grid
+ * across subsequent layers.
+ */
 export default function Studio() {
   return (
-    <main className="relative min-h-screen bg-[#050507] text-white">
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-6 text-center">
-        <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
-        <h1 className="sc-display-lg mt-4">
-          Studio <span className="text-[#FF0F5B]">Booting</span>
-        </h1>
-        <p className="sc-body-lg mt-4 max-w-xl">
-          The interactive 3D chip mesh, Shardy IR inspector, overlap Gantt, and chaos lab are
-          initializing.
-        </p>
+    <div className="studio-shell relative min-h-screen overflow-x-clip bg-[#050607] text-white">
+      {/* Emerald-smoke atmospheric backdrop */}
+      <div className="studio-atmosphere pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+        <div className="studio-smoke studio-smoke-a" />
+        <div className="studio-smoke studio-smoke-b" />
+        <div className="studio-smoke studio-smoke-c" />
+        <div className="studio-grid" />
+        <div className="studio-vignette" />
       </div>
-    </main>
+
+      <a
+        href="#studio-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#FF0F5B] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to cockpit
+      </a>
+
+      <header className="relative z-20 flex h-14 items-center justify-between border-b border-white/[0.06] bg-[#07090b]/78 px-4 backdrop-blur-2xl sm:px-6">
+        <Link
+          to="/"
+          className="group inline-flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E74]/60"
+          aria-label="Back to SHARDCRAFT landing page"
+        >
+          <DottedMatrixEmblem size={26} glow />
+          <ShardcraftMark size="sm" />
+          <span className="sc-mono-caps ml-1 hidden rounded-full border border-[#FF2E74]/25 bg-[#FF0F5B]/10 px-2 py-0.5 text-[8px] text-[#FF8FB3] sm:inline">
+            Studio
+          </span>
+        </Link>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11.5px] font-medium text-white/55 transition-colors hover:border-white/20 hover:text-white"
+        >
+          <ArrowLeft size={12} />
+          Landing
+        </Link>
+      </header>
+
+      <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 py-6 sm:px-6">
+        <div className="rounded-[1.75rem] border border-white/[0.07] bg-[#090b0e]/80 p-8 shadow-[0_40px_120px_-60px_rgba(0,0,0,1)] backdrop-blur-2xl">
+          <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
+          <h1 className="sc-display mt-3 text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-none tracking-[-0.05em] text-white">
+            Studio <span className="text-[#FF0F5B]">Booting</span>
+          </h1>
+          <p className="sc-prose mt-4 max-w-xl text-[14px] leading-relaxed text-white/48">
+            The 3D fabric viewport, sharding ribbon, MFU cockpit, Shardy IR inspector, overlap Gantt
+            and chaos lab are mounting into this shell.
+          </p>
+        </div>
+      </main>
+    </div>
   );
 }
