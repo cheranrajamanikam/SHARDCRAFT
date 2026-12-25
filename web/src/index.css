@@ -1,18 +1,144 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
   color-scheme: dark;
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-  background: #050507;
-  color: #f8fafc;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+
+  /* Surfaces */
+  --sc-obsidian: #050507;
+  --sc-obsidian-soft: #08090c;
+  --sc-cockpit: #0a0d0e;
+  --sc-cockpit-raised: #0f1315;
+  --sc-cockpit-hover: #14191c;
+  --sc-hairline: rgba(255, 255, 255, 0.075);
+  --sc-hairline-strong: rgba(255, 255, 255, 0.14);
+
+  /* Gallery editorial */
+  --sc-gallery: #ffffff;
+  --sc-gallery-grid: #eff1f5;
+  --sc-gallery-line: #e2e6ee;
+  --sc-ink: #09090c;
+  --sc-ink-soft: #3f4450;
+  --sc-ink-muted: #6b7280;
+
+  /* Brand & semantics */
+  --sc-crimson: #ff0f5b;
+  --sc-crimson-glow: #ff2e74;
+  --sc-burgundy: #4c0519;
+  --sc-lime: #b4f558;
+  --sc-emerald: #22c55e;
+  --sc-emerald-halo: #0f291e;
+  --sc-cyan: #38bdf8;
+  --sc-violet: #a855f7;
+  --sc-amber: #f59e0b;
+
+  /* Protocol colors */
+  --sc-allgather: #38bdf8;
+  --sc-allreduce: #a855f7;
+  --sc-alltoall: #f59e0b;
+  --sc-congested: #ff0f5b;
+  --sc-optimal: #b4f558;
+
+  /* Elevation */
+  --sc-shadow-card: 0 24px 80px -32px rgba(0, 0, 0, 0.9);
+  --sc-shadow-crimson: 0 0 60px -12px rgba(255, 15, 91, 0.45);
+  --sc-shadow-lime: 0 0 48px -14px rgba(180, 245, 88, 0.35);
+
+  /* Motion */
+  --sc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sc-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@theme inline {
+  --color-obsidian: var(--sc-obsidian);
+  --color-obsidian-soft: var(--sc-obsidian-soft);
+  --color-cockpit: var(--sc-cockpit);
+  --color-cockpit-raised: var(--sc-cockpit-raised);
+  --color-cockpit-hover: var(--sc-cockpit-hover);
+  --color-hairline: var(--sc-hairline);
+  --color-gallery: var(--sc-gallery);
+  --color-gallery-grid: var(--sc-gallery-grid);
+  --color-ink: var(--sc-ink);
+  --color-ink-soft: var(--sc-ink-soft);
+  --color-ink-muted: var(--sc-ink-muted);
+  --color-crimson: var(--sc-crimson);
+  --color-crimson-glow: var(--sc-crimson-glow);
+  --color-burgundy: var(--sc-burgundy);
+  --color-lime: var(--sc-lime);
+  --color-emerald: var(--sc-emerald);
+  --color-emerald-halo: var(--sc-emerald-halo);
+  --color-cyan: var(--sc-cyan);
+  --color-violet: var(--sc-violet);
+  --color-amber: var(--sc-amber);
+
+  --shadow-card: var(--sc-shadow-card);
+  --shadow-crimson: var(--sc-shadow-crimson);
+  --shadow-lime: var(--sc-shadow-lime);
+
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --animate-marquee-left: marquee-left 42s linear infinite;
+  --animate-marquee-right: marquee-right 42s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--sc-ease-out) infinite;
+  --animate-float-slow: float-slow 7s ease-in-out infinite;
+  --animate-scan: scan 4s linear infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+}
+
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  80%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
 }
 
 html {
+  background: var(--sc-obsidian);
   scroll-behavior: smooth;
-  background: #050507;
 }
 
 body {
@@ -20,8 +146,217 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
+  background: var(--sc-obsidian);
+  color: #f8fafc;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
+}
+
+::selection {
+  background: var(--sc-crimson);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sc-crimson-glow);
+  outline-offset: 3px;
+}
+
+/* Reusable surface primitives */
+.sc-hairline {
+  border: 1px solid var(--sc-hairline);
+}
+
+.sc-glass {
+  background: linear-gradient(160deg, rgba(20, 24, 27, 0.86), rgba(8, 10, 12, 0.9));
+  border: 1px solid var(--sc-hairline);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.sc-card {
+  background: linear-gradient(180deg, rgba(16, 20, 22, 0.94), rgba(9, 12, 13, 0.96));
+  border: 1px solid var(--sc-hairline);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.sc-obsidian-grid {
+  background-color: var(--sc-obsidian);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.sc-gallery-grid {
+  background-color: var(--sc-gallery);
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.sc-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.sc-crimson-beam {
+  background:
+    radial-gradient(ellipse 45% 120% at 18% 50%, rgba(255, 15, 91, 0.42), transparent 65%),
+    radial-gradient(ellipse 38% 110% at 82% 42%, rgba(255, 46, 116, 0.32), transparent 64%),
+    linear-gradient(135deg, #050507 0%, #1a0410 44%, #4c0519 60%, #09090c 100%);
+}
+
+.sc-hover-grid-cell {
+  transition:
+    background-color 0.35s var(--sc-ease-out),
+    border-color 0.35s var(--sc-ease-out),
+    transform 0.35s var(--sc-ease-out);
+}
+
+.sc-hover-grid-cell:hover {
+  background-color: rgba(255, 15, 91, 0.045);
+  border-color: rgba(255, 15, 91, 0.22);
+}
+
+.sc-noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.sc-mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.sc-scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sc-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.sc-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Typography scale — Plus Jakarta Sans display, Inter body, JetBrains Mono data */
+h1,
+h2,
+h3,
+h4,
+.sc-display {
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.sc-display-xl {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  font-size: clamp(2.75rem, 7.2vw, 6.75rem);
+}
+
+.sc-display-lg {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  font-size: clamp(2.1rem, 4.6vw, 4.1rem);
+}
+
+.sc-display-md {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+}
+
+.sc-eyebrow {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.sc-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+.sc-body-lg {
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.sc-body-dark {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--sc-ink-soft);
+}
+
+.sc-label {
+  font-family: "Inter", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sc-glow-crimson-text {
+  text-shadow:
+    0 0 28px rgba(255, 15, 91, 0.55),
+    0 0 80px rgba(255, 15, 91, 0.28);
+}
+
+.sc-gradient-crimson {
+  background: linear-gradient(100deg, #ff0f5b 0%, #ff5c8d 48%, #ff2e74 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sc-gradient-lime {
+  background: linear-gradient(100deg, #b4f558 0%, #4ade80 55%, #22c55e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
