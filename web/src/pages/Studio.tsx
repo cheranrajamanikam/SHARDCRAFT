@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
+import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
 import { KpiStrip } from '../studio/KpiStrip';
 import { StudioRail } from '../studio/StudioRail';
@@ -62,16 +63,19 @@ export default function Studio() {
 
         <KpiStrip result={engine.result} />
 
-        <div className="studio-panel mt-3 p-8">
-          <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
-          <h1 className="sc-display mt-3 text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-none tracking-[-0.05em] text-white">
-            {STUDIO_VIEW_LABELS[activeView]} <span className="text-[#FF0F5B]">Cockpit</span>
-          </h1>
-          <p className="sc-prose mt-4 max-w-xl text-[14px] leading-relaxed text-white/48">
-            {engine.result.summary.mesh} on {engine.result.summary.topology} · {engine.result.summary.ranks} active ranks ·{' '}
-            {engine.result.collectives.length} collectives scheduled. The 3D fabric viewport, KPI strip, sharding ribbon,
-            MFU cockpit, Gantt, Shardy IR, chaos lab and exports mount here next.
-          </p>
+        <ClusterViewport
+          className="mt-3"
+          topologyLabel={`${engine.result.summary.topology} ? ${engine.result.summary.mesh}`}
+        />
+
+        <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+          <div>
+            <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
+            <p className="sc-prose mt-1 text-[12.5px] text-white/42">
+              {engine.result.summary.mesh} on {engine.result.summary.topology} ? {engine.result.summary.ranks} active ranks ?{' '}
+              {engine.result.collectives.length} collectives scheduled ? {STUDIO_VIEW_LABELS[activeView]} layers mount here.
+            </p>
+          </div>
         </div>
       </main>
     </div>
