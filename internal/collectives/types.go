@@ -261,7 +261,11 @@ func FinalizePlan(p *AlgoPlan) {
 			}
 			total += t.Bytes
 			recs := t.Recipients()
-			wire += t.Bytes * float64(len(recs))
+			fanout := len(recs)
+			if fanout == 0 {
+				fanout = 1
+			}
+			wire += t.Bytes * float64(fanout)
 			if !t.Multicast {
 				if _, ok := sent[t.SrcRank]; ok {
 					sent[t.SrcRank] += t.Bytes
