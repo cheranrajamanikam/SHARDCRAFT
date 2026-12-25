@@ -3,6 +3,7 @@ package sim
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/cheranrajamanikam/shardcraft/internal/collectives"
 	"github.com/cheranrajamanikam/shardcraft/internal/shardy"
@@ -135,6 +136,32 @@ func planPipelineCollectives(g *ir.ComputationGraph, synthesis *shardy.Synthesis
 	if synthesis != nil {
 		items = append(items, synthesis.Collectives...)
 	}
+	for i, ec := range g.ExplicitCollectives {
+		tensor := ""
+		if len(ec.Outputs) > 0 {
+			tensor = ec.Outputs[0]
+		} else if len(ec.Inputs) > 0 {
+			tensor = ec.Inputs[0]
+		}
+		axes := append([]string(nil), ec.Axes...)
+		if len(axes) == 0 && ec.Axis != "" {
+			axes = []string{ec.Axis}
+		}
+		bytes := 0.0
+		if t := g.Tensors[tensor]; t != nil {
+			bytes = t.Bytes()
+		}
+		name := ec.Name
+		if name == "" {
+			name = "explicit_" + string(ec.Kind) + "_" + itoaSim(i)
+		}
+		items = append(items, shardy.SyntheticCollective{
+			ID: name, Kind: ec.Kind, Tensor: tensor, Input: tensor, Output: tensor,
+			Axis: ec.Axis, Axes: axes, Bytes: bytes,
+			Reason: "explicit " + string(ec.Kind) + " collective", Phase: "explicit",
+			SourceTargets: append([][2]int(nil), ec.SourceTargets...),
+		})
+	}
 	if len(items) == 0 {
 		// Replicated/naive baseline: one full-tensor AllReduce across the mesh.
 		largest := ""
@@ -170,8 +197,9 @@ func planPipelineCollectives(g *ir.ComputationGraph, synthesis *shardy.Synthesis
 			return nil, err
 		}
 		var plan *collectives.AlgoPlan
-		if algorithm != "" {
-			if planner, ok := collectives.PlannerByName(algorithm); ok && planner.Supports(op.Kind) {
+		algo := resolvePipelineAlgorithm(algorithm)
+		if algo != "" {
+			if planner, ok := collectives.PlannerByName(algo); ok && planner.Supports(op.Kind) {
 				plan, err = planner.Plan(op, topo, collectives.PlanOptions{})
 			}
 		}
@@ -184,4 +212,33 @@ func planPipelineCollectives(g *ir.ComputationGraph, synthesis *shardy.Synthesis
 		out = append(out, PipelineCollective{Synthetic: c, Op: op, Plan: plan})
 	}
 	return out, nil
+}
+
+func resolvePipelineAlgorithm(name string) string {
+	key := strings.ToLower(strings.TrimSpace(name))
+	key = strings.ReplaceAll(key, "_", "-")
+	switch key {
+	case "":
+		return ""
+	case "pat", "pat-ar", "pat-all-reduce":
+		return collectives.AlgoPATAllReduce
+	case "ring", "ring-ar", "ring-all-reduce":
+		return "ring-allreduce"
+	case "tree", "double-tree", "dbt":
+		return collectives.AlgoDoubleTree
+	case "hd", "halving-doubling-ar":
+		return collectives.AlgoHalvingDoubling
+	case "dual-ring", "ring-dual":
+		return "dual-ring"
+	case "nvls", "hierarchical-nvls":
+		return key
+	case "a2a", "alltoall", "all-to-all", "pairwise-all-to-all":
+		return collectives.AlgoPairwiseAllToAll
+	case "hierarchical-alltoall", "hierarchical-all-to-all":
+		return collectives.AlgoHierarchicalAllToAll
+	case "permute", "collective-permute":
+		return collectives.AlgoCollectivePermute
+	default:
+		return key
+	}
 }
