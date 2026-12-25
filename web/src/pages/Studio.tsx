@@ -72,6 +72,7 @@ export default function Studio() {
           onToggle={engine.toggleAxis}
           onReset={engine.resetAxes}
           result={engine.result}
+          repropagating={engine.repropagating}
         />
 
         <ClusterViewport

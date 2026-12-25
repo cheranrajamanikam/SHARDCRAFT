@@ -1,4 +1,4 @@
-import { Layers, RotateCcw, Sparkles } from 'lucide-react';
+import { Layers, RefreshCw, RotateCcw, Sparkles } from 'lucide-react';
 import type { MeshAxis, SimulationResult } from '../types';
 
 export interface AxisRibbonProps {
@@ -7,6 +7,7 @@ export interface AxisRibbonProps {
   onToggle: (axis: string) => void;
   onReset: () => void;
   result: SimulationResult;
+  repropagating?: boolean;
 }
 
 const AXIS_ACCENTS: Record<string, { color: string; soft: string }> = {
@@ -32,13 +33,17 @@ function accentFor(name: string, index: number) {
  * replicates across it and instantly re-propagates the Shardy sharding +
  * collective schedule through the offline engine.
  */
-export function AxisRibbon({ axes, disabledAxes, onToggle, onReset, result }: AxisRibbonProps) {
+export function AxisRibbon({ axes, disabledAxes, onToggle, onReset, result, repropagating = false }: AxisRibbonProps) {
   const enabledCount = axes.filter((a) => !disabledAxes.includes(a.name)).length;
 
   return (
     <section
       aria-label="Sharding axis ribbon"
-      className="studio-panel mt-3 flex flex-wrap items-center gap-2.5 rounded-2xl px-3.5 py-2.5"
+      data-repropagating={repropagating ? 'true' : 'false'}
+      className={[
+        'studio-panel mt-3 flex flex-wrap items-center gap-2.5 rounded-2xl px-3.5 py-2.5 transition-shadow duration-300',
+        repropagating ? 'shadow-[0_0_0_1px_rgba(180,245,88,0.35),0_0_42px_-10px_rgba(180,245,88,0.35)]' : '',
+      ].join(' ')}
     >
       <div className="flex items-center gap-2">
         <span className="grid size-7 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-[#B4F558]">
@@ -101,6 +106,15 @@ export function AxisRibbon({ axes, disabledAxes, onToggle, onReset, result }: Ax
         {disabledAxes.length > 0 ? (
           <span className="sc-mono hidden items-center gap-1 rounded-full border border-[#F59E0B]/25 bg-[#F59E0B]/10 px-2 py-1 text-[8.5px] text-[#FCD34D] lg:inline-flex">
             <Sparkles size={9} /> replicated: {disabledAxes.join(', ')}
+          </span>
+        ) : null}
+        {repropagating ? (
+          <span
+            role="status"
+            aria-live="polite"
+            className="sc-mono inline-flex items-center gap-1 rounded-full border border-[#B4F558]/30 bg-[#0F291E]/70 px-2 py-1 text-[8.5px] text-[#B4F558]"
+          >
+            <RefreshCw size={9} className="animate-spin" /> re-propagating
           </span>
         ) : null}
         <span className="sc-mono hidden rounded-full border border-white/[0.07] bg-black/25 px-2 py-1 text-[9px] text-white/48 sm:inline">

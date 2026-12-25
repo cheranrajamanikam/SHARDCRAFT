@@ -43,6 +43,7 @@ export interface StudioEngine {
   source: 'offline' | 'live';
   notice?: string;
   loadingLive: boolean;
+  repropagating: boolean;
   connection: ConnectionStatus;
   playbackTimeMs: number;
   playing: boolean;
@@ -136,6 +137,7 @@ export function useStudioEngine(): StudioEngine {
   const [source, setSource] = useState<'offline' | 'live'>('offline');
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [loadingLive, setLoadingLive] = useState(false);
+  const [repropagating, setRepropagating] = useState(false);
 
   // Instant offline re-simulation + debounced live overlay.
   useEffect(() => {
@@ -144,6 +146,8 @@ export function useStudioEngine(): StudioEngine {
     setSource('offline');
     setNotice(undefined);
     setPlaybackTimeMs(0);
+    setRepropagating(true);
+    const repropTimer = window.setTimeout(() => setRepropagating(false), 520);
 
     let cancelled = false;
     setLoadingLive(true);
@@ -166,6 +170,7 @@ export function useStudioEngine(): StudioEngine {
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      window.clearTimeout(repropTimer);
     };
     // request is rebuilt from the primitive keys below
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -305,6 +310,7 @@ export function useStudioEngine(): StudioEngine {
     source,
     notice,
     loadingLive,
+    repropagating,
     connection,
     playbackTimeMs,
     playing,
