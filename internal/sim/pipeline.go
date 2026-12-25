@@ -22,6 +22,7 @@ type PipelineInput struct {
 	AutoShard           bool
 	CollectiveAlgorithm string
 	ChaosPreset         string
+	Faults              []FaultSpec
 	Seed                uint64
 	SimConfig           *SimConfig
 	ShardOptions        *shardy.PartitionOptions
@@ -148,7 +149,7 @@ func RunPipeline(in PipelineInput) (*PipelineResult, error) {
 	res.Collectives = pcs
 
 	// Clone topology before fault injection so repeat runs stay isolated.
-	if in.ChaosPreset != "" {
+	if in.ChaosPreset != "" || len(in.Faults) > 0 {
 		res.Topology = topo.Clone()
 		topo = res.Topology
 	}
@@ -158,11 +159,22 @@ func RunPipeline(in PipelineInput) (*PipelineResult, error) {
 	}
 	sim := NewSimulator(topo, cfg)
 	sim.SetSeed(in.Seed)
+	var chaos *ChaosInjector
 	if in.ChaosPreset != "" {
-		chaos, err := ApplyChaosPreset(in.ChaosPreset, topo, meshRanks, in.Seed)
+		chaos, err = ApplyChaosPreset(in.ChaosPreset, topo, meshRanks, in.Seed)
 		if err != nil {
 			return nil, err
 		}
+	}
+	if len(in.Faults) > 0 {
+		if chaos == nil {
+			chaos = NewChaosInjector(in.Seed)
+		}
+		for _, f := range in.Faults {
+			chaos.Add(f)
+		}
+	}
+	if chaos != nil {
 		res.Chaos = chaos
 		chaos.ApplyTo(sim)
 	}

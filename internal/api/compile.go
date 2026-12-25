@@ -32,6 +32,7 @@ type RunRequest struct {
 	HardwareProfile string          `json:"hardware_profile"`
 	ChaosPreset     string          `json:"chaos_preset"`
 	Chaos           string          `json:"chaos"`
+	Faults          []sim.FaultSpec `json:"faults"`
 	Seed            uint64          `json:"seed"`
 	AutoShard       *bool           `json:"auto_shard"`
 	Frames          int             `json:"frames"`
@@ -99,6 +100,7 @@ func resolveRunRequest(req RunRequest, defaultAutoShard bool) (sim.PipelineInput
 		AutoShard:           auto,
 		CollectiveAlgorithm: algorithm,
 		ChaosPreset:         req.ChaosPreset,
+		Faults:              append([]sim.FaultSpec(nil), req.Faults...),
 		Seed:                req.Seed,
 	}
 	return in, presetID, nil
