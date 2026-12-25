@@ -217,6 +217,132 @@ body {
     linear-gradient(135deg, #050507 0%, #1a0410 44%, #4c0519 60%, #09090c 100%);
 }
 
+/* Pointer-tracked 3D tilt glass card (TiltCard component) */
+.sc-tilt-scene {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.sc-tilt-card {
+  --tilt-x: 50%;
+  --tilt-y: 50%;
+  --tilt-sheen: 0;
+  position: relative;
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(155deg, rgba(22, 26, 30, 0.9), rgba(7, 9, 11, 0.94)) padding-box;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    0 32px 90px -40px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(0, 0, 0, 0.4) inset;
+  will-change: transform;
+  isolation: isolate;
+}
+
+.sc-tilt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 35%);
+  opacity: 0.6;
+}
+
+.sc-tilt-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    340px circle at var(--tilt-x) var(--tilt-y),
+    rgba(255, 46, 116, 0.95),
+    rgba(255, 15, 91, 0.28) 32%,
+    rgba(255, 255, 255, 0.06) 62%,
+    transparent 82%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: calc(0.35 + 0.65 * var(--tilt-sheen));
+  transition: opacity 0.35s var(--sc-ease-out);
+  z-index: 2;
+}
+
+.sc-tilt-rim-lime .sc-tilt-rim {
+  background: radial-gradient(
+    340px circle at var(--tilt-x) var(--tilt-y),
+    rgba(180, 245, 88, 0.9),
+    rgba(34, 197, 94, 0.24) 34%,
+    rgba(255, 255, 255, 0.06) 64%,
+    transparent 82%
+  );
+}
+
+.sc-tilt-rim-neutral .sc-tilt-rim {
+  background: radial-gradient(
+    340px circle at var(--tilt-x) var(--tilt-y),
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.12) 40%,
+    transparent 78%
+  );
+}
+
+.sc-tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--tilt-x) var(--tilt-y),
+    rgba(255, 15, 91, 0.13),
+    transparent 62%
+  );
+  opacity: var(--tilt-sheen);
+  transition: opacity 0.4s var(--sc-ease-out);
+  z-index: 1;
+}
+
+.sc-tilt-rim-lime .sc-tilt-glare {
+  background: radial-gradient(
+    420px circle at var(--tilt-x) var(--tilt-y),
+    rgba(180, 245, 88, 0.1),
+    transparent 62%
+  );
+}
+
+.sc-tilt-rim-neutral .sc-tilt-glare {
+  background: radial-gradient(
+    420px circle at var(--tilt-x) var(--tilt-y),
+    rgba(255, 255, 255, 0.07),
+    transparent 62%
+  );
+}
+
+.sc-tilt-content {
+  position: relative;
+  z-index: 3;
+  transform: translateZ(28px);
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-tilt-card {
+    transform: none !important;
+  }
+
+  .sc-tilt-rim,
+  .sc-tilt-glare {
+    transition: none;
+  }
+}
+
 /* Pointer-lit architectural grid layers (ObsidianGrid component) */
 .sc-obsidian-grid-base {
   background-image:
