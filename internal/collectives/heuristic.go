@@ -123,7 +123,7 @@ func (s *HeuristicSelector) Decide(op CollectiveOp, topo *topology.TopologyGraph
 			return HeuristicDecision{Name: AlgoHierarchicalNVLS, Reason: "multi-rack NVLS domains with inter-rack leader reduction"}, nil
 		}
 		if ctx.P <= 1 {
-			return HeuristicDecision{Name: AlgoRing, Reason: "single rank requires no transport"}, nil
+			return HeuristicDecision{Name: "ring-allreduce", Reason: "single rank requires no transport"}, nil
 		}
 		if opts.Channels >= 2 && ctx.P >= 4 {
 			return HeuristicDecision{Name: "dual-ring", Reason: "explicit multi-channel dual-ring option"}, nil
@@ -134,7 +134,7 @@ func (s *HeuristicSelector) Decide(op CollectiveOp, topo *topology.TopologyGraph
 		if pow2 && ctx.P >= largeRanks {
 			return HeuristicDecision{Name: AlgoPATAllReduce, Reason: "power-of-two group favors logarithmic PAT reduce-scatter + all-gather"}, nil
 		}
-		return HeuristicDecision{Name: AlgoRing, Reason: "bandwidth-optimal ring for general rank counts"}, nil
+		return HeuristicDecision{Name: "ring-allreduce", Reason: "bandwidth-optimal ring for general rank counts"}, nil
 	case OpAllGather:
 		if pow2 && ctx.P >= 4 {
 			return HeuristicDecision{Name: AlgoPATAllGather, Reason: "power-of-two AllGather favors logarithmic PAT binomial steps"}, nil
