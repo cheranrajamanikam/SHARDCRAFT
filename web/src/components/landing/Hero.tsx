@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Activity, ArrowRight, Sparkles } from 'lucide-react';
 import { studioHref } from '../../lib/routes';
+import HeroStatCards from './HeroStatCards';
 
 const HERO_STATS = [
   { value: '12', label: 'Workload presets' },
@@ -129,9 +130,7 @@ export default function Hero() {
           <HeroEditorial />
         </div>
         <div className="relative lg:col-span-5" id="hero-visual-slot">
-          <div className="sc-glass flex min-h-[420px] items-center justify-center rounded-[1.75rem] p-8 text-center lg:min-h-[540px]">
-            <p className="sc-mono-caps max-w-[220px] text-white/35">Twin From → To stat cards</p>
-          </div>
+          <HeroStatCards />
         </div>
       </div>
     </section>
