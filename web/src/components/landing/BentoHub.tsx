@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { studioHref } from '../../lib/routes';
+import IsoChipBadge from './IsoChipBadge';
 
 interface BentoCard {
   id: string;
@@ -326,10 +327,33 @@ export function BentoHub() {
               </motion.article>
             );
           })}
-        </div>
 
-        {/* 212 corner-crosshair isometric wireframe chip badges mount below */}
-        <div id="bento-chip-badges" className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true" />
+          {/* Corner-crosshair isometric wireframe chip badges */}
+          <IsoChipBadge
+            label="NVL72 · NVLink 5"
+            sublabel="72 GPU · 130 TB/s"
+            accent="crimson"
+            className="absolute left-0 top-0 z-20 hidden -translate-x-[30%] -translate-y-[34%] lg:flex"
+          />
+          <IsoChipBadge
+            label="Ironwood · 3D Torus"
+            sublabel="64 TPU · ICI 1.2 TB/s"
+            accent="lime"
+            className="absolute right-0 top-0 z-20 hidden translate-x-[30%] -translate-y-[34%] lg:flex"
+          />
+          <IsoChipBadge
+            label="PAT · NVLS"
+            sublabel="Rail-aware routing"
+            accent="cyan"
+            className="absolute bottom-0 left-0 z-20 hidden -translate-x-[30%] translate-y-[34%] lg:flex"
+          />
+          <IsoChipBadge
+            label="Chaos · Ready"
+            sublabel="Live fault injection"
+            accent="crimson"
+            className="absolute bottom-0 right-0 z-20 hidden translate-x-[30%] translate-y-[34%] lg:flex"
+          />
+        </div>
       </div>
     </section>
   );
