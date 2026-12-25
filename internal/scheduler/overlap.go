@@ -118,7 +118,7 @@ func ApplyAsyncOverlap(sched *DAGSchedule, g *ir.ComputationGraph, opts OverlapO
 			// Record the selected overlap mode on the event metadata.
 			ev.OverlapMode = OverlapAllGatherPrefetch
 			report.Prefetched++
-		case ev.Kind == string(collectives.OpReduceScatter) && isBackwardOp(after):
+		case ev.Kind == string(collectives.OpReduceScatter) && (isBackwardOp(after) || isBackwardOp(ev.Name)):
 			lead = opts.BackwardOverlapFactor * ev.DurationMs
 			ev.OverlapMode = OverlapReduceScatterBwd
 			report.BackwardOverlapped++
