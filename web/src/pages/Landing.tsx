@@ -5,6 +5,7 @@ import BentoHub from '../components/landing/BentoHub';
 import PresetMarquee from '../components/landing/PresetMarquee';
 import AuthorityCounter from '../components/landing/AuthorityCounter';
 import PowerOfPrecision from '../components/landing/PowerOfPrecision';
+import CapabilitiesBento from '../components/landing/CapabilitiesBento';
 import HowItWorks from '../components/landing/HowItWorks';
 import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
@@ -25,6 +26,7 @@ export default function Landing() {
         <PresetMarquee />
         <AuthorityCounter />
         <PowerOfPrecision />
+        <CapabilitiesBento />
       </main>
     </div>
   );
