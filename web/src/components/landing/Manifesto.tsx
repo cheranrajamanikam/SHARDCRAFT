@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Boxes, Radio, Sparkles } from 'lucide-react';
 import LivePreviewModal from './LivePreviewModal';
+import WireframeRibbon from './WireframeRibbon';
 
 export interface ManifestoBandProps {
   /** Preset/topology pre-loaded into the live preview modal. */
@@ -41,8 +42,11 @@ export function ManifestoBand({
         <div className="absolute inset-0 opacity-[0.16] [background-image:linear-gradient(to_right,rgba(255,255,255,0.35)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
       </div>
 
-      {/* Ribbon canvas slot — filled by WireframeRibbonBand */}
-      <div id="manifesto-ribbon-slot" className="pointer-events-none absolute inset-0 -z-[5]" aria-hidden="true" />
+      {/* Flowing 3D wireframe mesh bandwidth ribbon */}
+      <div className="pointer-events-none absolute inset-0 -z-[5] opacity-[0.78]" aria-hidden="true">
+        <WireframeRibbon className="h-full w-full" strands={4} speed={1} pulses />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_18%,rgba(5,5,7,0.62)_68%,#050507_100%)]" />
+      </div>
 
       <div className="relative mx-auto max-w-[1120px] px-5 text-center sm:px-8">
         <motion.div
