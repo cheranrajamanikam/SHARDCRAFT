@@ -72,6 +72,8 @@ export default function Studio() {
           selectedLinkId={engine.selectedLinkId}
           onSelectLink={engine.selectLink}
           playbackTimeMs={engine.playbackTimeMs}
+          cameraPreset={engine.cameraPreset}
+          onCameraPreset={engine.setCameraPreset}
         />
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">

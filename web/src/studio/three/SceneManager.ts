@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getTopology } from '../../offline';
 import type { SimulationResult } from '../../types';
+import type { CameraPreset } from '../types';
 import { ChipLayer } from './ChipLayer';
 import { FabricLinksLayer } from './FabricLinksLayer';
 import { HaloLayer } from './HaloLayer';
@@ -30,6 +31,21 @@ export interface InspectCallbacks {
   onHoverLink?: (linkId: string | null) => void;
   onSelectLink?: (linkId: string | null) => void;
 }
+
+interface CameraTween {
+  fromPos: THREE.Vector3;
+  toPos: THREE.Vector3;
+  fromTarget: THREE.Vector3;
+  toTarget: THREE.Vector3;
+  t: number;
+  duration: number;
+}
+
+export const CAMERA_PRESETS: Record<Exclude<CameraPreset, 'reset' | 'orbit'>, { position: [number, number, number]; target: [number, number, number] }> = {
+  isometric: { position: [19, 15, 23], target: [0, 0, 0] },
+  top: { position: [0.01, 31, 0.02], target: [0, 0, 0] },
+  rack: { position: [0, 3.2, 29], target: [0, 1.2, 0] },
+};
 
 export interface ScenePick {
   chip: number | null;
@@ -65,6 +81,8 @@ export class SceneManager {
   private haloLayer: HaloLayer | null = null;
   private playbackTimeMs = 0;
   private simulation: SimulationResult | null = null;
+  private cameraTween: CameraTween | null = null;
+  private autoOrbit = false;
 
   // Raycast inspector state
   private readonly raycaster = new THREE.Raycaster();
@@ -225,6 +243,34 @@ export class SceneManager {
     this.inspect = callbacks;
   }
 
+  /** Smoothly focuses the camera on a preset view; 'orbit' toggles auto-rotation. */
+  setCameraPreset(preset: CameraPreset): void {
+    if (this.disposed) return;
+    if (preset === 'orbit') {
+      this.autoOrbit = !this.autoOrbit;
+      this.controls.autoRotate = this.autoOrbit;
+      this.controls.autoRotateSpeed = 1.15;
+      return;
+    }
+    this.autoOrbit = false;
+    this.controls.autoRotate = false;
+    const spec = preset === 'reset' ? CAMERA_PRESETS.isometric : CAMERA_PRESETS[preset];
+    const toPos = new THREE.Vector3(...spec.position);
+    const toTarget = new THREE.Vector3(...spec.target);
+    this.cameraTween = {
+      fromPos: this.camera.position.clone(),
+      toPos,
+      fromTarget: this.controls.target.clone(),
+      toTarget,
+      t: 0,
+      duration: 0.65,
+    };
+  }
+
+  isAutoOrbit(): boolean {
+    return this.autoOrbit;
+  }
+
   /** Drives the packet layer from the shared Gantt/playback clock. */
   setPlaybackTime(timeMs: number): void {
     this.playbackTimeMs = timeMs;
@@ -344,6 +390,14 @@ export class SceneManager {
       if (this.disposed || !this.running) return;
       const delta = Math.min(0.1, Math.max(0, (now - this.lastTime) / 1000));
       this.lastTime = now;
+      if (this.cameraTween) {
+        const tween = this.cameraTween;
+        tween.t = Math.min(1, tween.t + delta / tween.duration);
+        const eased = tween.t * tween.t * (3 - 2 * tween.t);
+        this.camera.position.lerpVectors(tween.fromPos, tween.toPos, eased);
+        this.controls.target.lerpVectors(tween.fromTarget, tween.toTarget, eased);
+        if (tween.t >= 1) this.cameraTween = null;
+      }
       this.controls.update();
       this.packetLayer?.update(this.playbackTimeMs, now / 1000);
       this.haloLayer?.update(now / 1000);

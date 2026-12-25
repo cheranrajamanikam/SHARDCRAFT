@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Cpu, Link2, MousePointer2, Orbit } from 'lucide-react';
+import { Box, Cpu, Eye, Link2, Monitor, MousePointer2, Orbit, RotateCcw } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { CameraPreset } from './types';
 import { getTopology } from '../offline';
 import type { LinkTelemetry, SimulationResult } from '../types';
 import { FallbackCanvas } from './three/FallbackCanvas';
@@ -14,7 +16,17 @@ export interface ClusterViewportProps {
   selectedLinkId?: string | null;
   onSelectLink?: (linkId: string | null) => void;
   playbackTimeMs?: number;
+  cameraPreset?: CameraPreset;
+  onCameraPreset?: (preset: CameraPreset) => void;
 }
+
+const CAMERA_BUTTONS: { id: CameraPreset; label: string; icon: LucideIcon }[] = [
+  { id: 'isometric', label: 'Isometric view', icon: Box },
+  { id: 'top', label: 'Top-down Torus view', icon: Eye },
+  { id: 'rack', label: 'Rack front view', icon: Monitor },
+  { id: 'reset', label: 'Reset camera', icon: RotateCcw },
+  { id: 'orbit', label: 'Auto-orbit', icon: Orbit },
+];
 
 type ViewportStatus = 'initializing' | 'webgl' | 'fallback';
 
@@ -161,6 +173,8 @@ export function ClusterViewport({
   selectedLinkId = null,
   onSelectLink,
   playbackTimeMs = 0,
+  cameraPreset = 'isometric',
+  onCameraPreset,
 }: ClusterViewportProps) {
   const topology = result ? getTopology(result.topologyId) : null;
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -173,6 +187,7 @@ export function ClusterViewport({
   const [status, setStatus] = useState<ViewportStatus>('initializing');
   const [hoverChip, setHoverChip] = useState<number | null>(null);
   const [hoverLink, setHoverLink] = useState<string | null>(null);
+  const [orbitOn, setOrbitOn] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -202,6 +217,14 @@ export function ClusterViewport({
       manager?.dispose();
     };
   }, []);
+
+  // Apply camera focus presets (Auto-Orbit is toggled imperatively).
+  useEffect(() => {
+    const manager = managerRef.current;
+    if (!manager || status !== 'webgl' || cameraPreset === 'orbit') return;
+    manager.setCameraPreset(cameraPreset);
+    setOrbitOn(false);
+  }, [cameraPreset, status]);
 
   // Push simulation + selection updates into the live WebGL scene.
   useEffect(() => {
@@ -272,6 +295,43 @@ export function ClusterViewport({
           </div>
         </div>
       ) : null}
+
+      {/* Camera focus presets */}
+      <div
+        role="group"
+        aria-label="Camera focus presets"
+        className="absolute right-3 top-20 z-20 flex flex-col gap-1 rounded-2xl border border-white/[0.08] bg-[#080b0e]/82 p-1 backdrop-blur-xl"
+      >
+        {CAMERA_BUTTONS.map((btn) => {
+          const Icon = btn.icon;
+          const active = btn.id === 'orbit' ? orbitOn : cameraPreset === btn.id && !orbitOn;
+          return (
+            <button
+              key={btn.id}
+              type="button"
+              title={btn.label}
+              aria-label={btn.label}
+              aria-pressed={active}
+              onClick={() => {
+                if (btn.id === 'orbit') {
+                  managerRef.current?.setCameraPreset('orbit');
+                  setOrbitOn((v) => !v);
+                  onCameraPreset?.('orbit');
+                } else {
+                  setOrbitOn(false);
+                  onCameraPreset?.(btn.id);
+                }
+              }}
+              className={[
+                'grid size-7 place-items-center rounded-lg transition-colors outline-none',
+                active ? 'bg-[#FF0F5B]/16 text-[#FF5C8D]' : 'text-white/38 hover:bg-white/[0.06] hover:text-white/82',
+              ].join(' ')}
+            >
+              <Icon size={13} strokeWidth={active ? 2.2 : 1.8} />
+            </button>
+          );
+        })}
+      </div>
 
       {result ? (
         <InspectorCard result={result} chip={inspectorChip} link={resolvedLink} hovered={inspectorHovered} />
