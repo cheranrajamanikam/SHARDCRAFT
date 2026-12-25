@@ -119,7 +119,7 @@ func (p *HierarchicalNVLSAllReducePlanner) Plan(op CollectiveOp, topo *topology.
 	}
 	if ctx.P <= 1 {
 		plan := ctx.NewPlan(AlgoHierarchicalNVLS)
-		plan.Slices = 1
+		plan.Slices = maxInt(len(GroupRanksByRack(ctx)), 1)
 		FinalizePlan(plan)
 		plan.Metadata["racks"] = "0"
 		plan.Metadata["inter_algorithm"] = interAlgo
@@ -145,7 +145,7 @@ func (p *HierarchicalNVLSAllReducePlanner) Plan(op CollectiveOp, topo *topology.
 		groups[gi].Switch = sw
 	}
 	plan := ctx.NewPlan(AlgoHierarchicalNVLS)
-	plan.Slices = 1
+	plan.Slices = maxInt(len(GroupRanksByRack(ctx)), 1)
 	plan.Metadata["inter_algorithm"] = interAlgo
 	plan.Metadata["intra_algorithm"] = "nvls"
 	plan.Metadata["racks"] = fmt.Sprintf("%d", len(groups))

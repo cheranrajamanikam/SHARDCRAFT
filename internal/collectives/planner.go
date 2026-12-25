@@ -60,6 +60,7 @@ type RouteInfo struct {
 type DeviceRouter struct {
 	Topo   *topology.TopologyGraph
 	Metric topology.RoutingMetric
+	pf     *topology.PathFinder
 	cache  map[[2]string]RouteInfo
 }
 
@@ -69,7 +70,7 @@ func NewDeviceRouter(topo *topology.TopologyGraph, metric topology.RoutingMetric
 	if metric == "" {
 		metric = topology.MetricLatency
 	}
-	return &DeviceRouter{Topo: topo, Metric: metric, cache: map[[2]string]RouteInfo{}}
+	return &DeviceRouter{Topo: topo, Metric: metric, pf: topology.NewPathFinder(topo, metric), cache: map[[2]string]RouteInfo{}}
 }
 
 // Route returns the physical route between two devices (cached).
@@ -85,11 +86,14 @@ func (r *DeviceRouter) Route(src, dst string) RouteInfo {
 		return info
 	}
 	info := RouteInfo{Src: src, Dst: dst}
-	if r.Topo.Device(src) == nil || r.Topo.Device(dst) == nil {
+	if !r.Topo.NodeExists(src) || !r.Topo.NodeExists(dst) {
 		r.cache[key] = info
 		return info
 	}
-	pf := topology.NewPathFinder(r.Topo, r.Metric)
+	pf := r.pf
+	if pf == nil {
+		pf = topology.NewPathFinder(r.Topo, r.Metric)
+	}
 	p, err := pf.ShortestPathMetric(src, dst, r.Metric)
 	if err == nil {
 		info.Reachable = true
