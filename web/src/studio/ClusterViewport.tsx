@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, MousePointer2, Orbit } from 'lucide-react';
+import { getTopology } from '../offline';
+import type { SimulationResult } from '../types';
+import { FallbackCanvas } from './three/FallbackCanvas';
 import { SceneManager, isWebGLSupported } from './three/SceneManager';
 
 export interface ClusterViewportProps {
   className?: string;
   topologyLabel?: string;
+  result?: SimulationResult;
+  selectedChip?: number | null;
+  onSelectChip?: (index: number | null) => void;
 }
 
 type ViewportStatus = 'initializing' | 'webgl' | 'fallback';
@@ -17,7 +23,11 @@ type ViewportStatus = 'initializing' | 'webgl' | 'fallback';
 export function ClusterViewport({
   className = '',
   topologyLabel = 'Fabric viewport',
+  result,
+  selectedChip = null,
+  onSelectChip,
 }: ClusterViewportProps) {
+  const topology = result ? getTopology(result.topologyId) : null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<ViewportStatus>('initializing');
 
@@ -72,15 +82,23 @@ export function ClusterViewport({
       {/* Canvas host */}
       <div ref={hostRef} className="relative z-10 min-h-[430px] flex-1" data-testid="scene-host" />
 
-      {status === 'fallback' ? (
+      {status === 'fallback' && topology ? (
+        <FallbackCanvas
+          topology={topology}
+          links={result?.links}
+          activeRanks={result?.summary.ranks}
+          selectedChip={selectedChip}
+          onSelectChip={onSelectChip}
+        />
+      ) : status === 'fallback' ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.08),transparent_65%)] px-6 text-center">
           <span className="grid size-12 place-items-center rounded-2xl border border-white/[0.08] bg-white/[0.035] text-white/45">
             <MousePointer2 size={20} strokeWidth={1.6} />
           </span>
           <div>
-            <p className="text-[13.5px] font-semibold text-white/80">WebGL unavailable in this environment</p>
+            <p className="text-[13.5px] font-semibold text-white/80">2D Canvas fallback active</p>
             <p className="sc-mono mt-1.5 text-[10px] text-white/36">
-              The 2D Canvas fallback renderer takes over without interrupting the cockpit.
+              The fallback renderer takes over without interrupting the cockpit.
             </p>
           </div>
         </div>

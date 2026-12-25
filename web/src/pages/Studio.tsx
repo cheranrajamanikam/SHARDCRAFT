@@ -66,6 +66,9 @@ export default function Studio() {
         <ClusterViewport
           className="mt-3"
           topologyLabel={`${engine.result.summary.topology} ? ${engine.result.summary.mesh}`}
+          result={engine.result}
+          selectedChip={engine.selectedChip}
+          onSelectChip={engine.selectChip}
         />
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
