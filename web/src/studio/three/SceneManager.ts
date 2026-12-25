@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getTopology } from '../../offline';
 import type { SimulationResult } from '../../types';
 import { ChipLayer } from './ChipLayer';
+import { TopologyDecorLayer } from './TopologyDecorLayer';
 
 export const MAX_DPR = 2;
 
@@ -40,6 +41,7 @@ export class SceneManager {
   private running = false;
   private onBeforeRender: SceneBeforeRender | null = null;
   private chipLayer: ChipLayer | null = null;
+  private topologyDecor: TopologyDecorLayer | null = null;
   private simulation: SimulationResult | null = null;
 
   constructor(container: HTMLElement) {
@@ -88,6 +90,8 @@ export class SceneManager {
 
     this.addBaseLighting();
     this.addBaseStage();
+    this.topologyDecor = new TopologyDecorLayer();
+    this.scene.add(this.topologyDecor.group);
     this.chipLayer = new ChipLayer();
     this.scene.add(this.chipLayer.group);
 
@@ -141,6 +145,7 @@ export class SceneManager {
   setSimulation(result: SimulationResult, selectedChip: number | null = null): void {
     this.simulation = result;
     const topo = getTopology(result.topologyId);
+    this.topologyDecor?.update(topo);
     this.chipLayer?.update(result, topo, selectedChip);
   }
 
@@ -203,6 +208,8 @@ export class SceneManager {
     }
 
     this.controls.dispose();
+    this.topologyDecor?.dispose();
+    this.topologyDecor = null;
     this.chipLayer?.dispose();
     this.chipLayer = null;
 
