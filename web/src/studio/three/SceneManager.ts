@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { getTopology } from '../../offline';
+import type { SimulationResult } from '../../types';
+import { ChipLayer } from './ChipLayer';
 
 export const MAX_DPR = 2;
 
@@ -36,6 +39,8 @@ export class SceneManager {
   private disposed = false;
   private running = false;
   private onBeforeRender: SceneBeforeRender | null = null;
+  private chipLayer: ChipLayer | null = null;
+  private simulation: SimulationResult | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -83,6 +88,8 @@ export class SceneManager {
 
     this.addBaseLighting();
     this.addBaseStage();
+    this.chipLayer = new ChipLayer();
+    this.scene.add(this.chipLayer.group);
 
     this.onWindowResize = () => this.resize();
     if (typeof ResizeObserver !== 'undefined') {
@@ -128,6 +135,19 @@ export class SceneManager {
     floor.position.y = -6.56;
     floor.name = '__base_floor';
     this.scene.add(floor);
+  }
+
+  /** Updates chip-node heatmap and active selection from a simulation result. */
+  setSimulation(result: SimulationResult, selectedChip: number | null = null): void {
+    this.simulation = result;
+    const topo = getTopology(result.topologyId);
+    this.chipLayer?.update(result, topo, selectedChip);
+  }
+
+  setSelectedChip(selectedChip: number | null): void {
+    if (this.simulation) {
+      this.chipLayer?.update(this.simulation, getTopology(this.simulation.topologyId), selectedChip);
+    }
   }
 
   /** Registers a per-frame hook (packet motion, halo pulses, etc.). */
@@ -183,6 +203,8 @@ export class SceneManager {
     }
 
     this.controls.dispose();
+    this.chipLayer?.dispose();
+    this.chipLayer = null;
 
     const disposedGeometries = new Set<THREE.BufferGeometry>();
     const disposedMaterials = new Set<THREE.Material>();

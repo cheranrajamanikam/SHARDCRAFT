@@ -29,6 +29,7 @@ export function ClusterViewport({
 }: ClusterViewportProps) {
   const topology = result ? getTopology(result.topologyId) : null;
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const managerRef = useRef<SceneManager | null>(null);
   const [status, setStatus] = useState<ViewportStatus>('initializing');
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export function ClusterViewport({
     let manager: SceneManager | null = null;
     try {
       manager = new SceneManager(host);
+      managerRef.current = manager;
       manager.start();
       setStatus('webgl');
     } catch {
@@ -48,9 +50,16 @@ export function ClusterViewport({
       setStatus('fallback');
     }
     return () => {
+      managerRef.current = null;
       manager?.dispose();
     };
   }, []);
+
+  // Push simulation + selection updates into the live WebGL scene.
+  useEffect(() => {
+    if (!managerRef.current || !result) return;
+    managerRef.current.setSimulation(result, selectedChip);
+  }, [result, selectedChip]);
 
   return (
     <section
