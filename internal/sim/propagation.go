@@ -57,6 +57,7 @@ type SimulationResult struct {
 	TotalBarrierNs  float64            `json:"total_barrier_ns"`
 	AlgBWGBs        float64            `json:"alg_bw_gbs"`
 	BusBWGBs        float64            `json:"bus_bw_gbs"`
+	Barrier         *BarrierReport     `json:"barrier,omitempty"`
 }
 
 // Simulator couples the discrete-event clock, fair-share links, ECMP switch
