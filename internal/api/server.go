@@ -64,6 +64,7 @@ type Server struct {
 
 	mu         sync.RWMutex
 	httpServer *http.Server
+	hub        *Hub
 }
 
 // NewServer constructs a configured API server with all registered routes.
@@ -81,6 +82,7 @@ func NewServer(cfg Config) *Server {
 		cfg:       cfg,
 		mux:       http.NewServeMux(),
 		startedAt: time.Now(),
+		hub:       newHub(),
 	}
 	s.registerBaseRoutes()
 	for _, fn := range routeRegistrars {
@@ -116,8 +118,11 @@ func (s *Server) ListenAndServe() error {
 	return err
 }
 
-// Shutdown gracefully stops the server.
+// Shutdown gracefully stops the server and active WebSocket clients.
 func (s *Server) Shutdown(ctx context.Context) error {
+	if s.hub != nil {
+		s.hub.Close()
+	}
 	s.mu.RLock()
 	srv := s.httpServer
 	s.mu.RUnlock()
