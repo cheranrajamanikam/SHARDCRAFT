@@ -4,6 +4,7 @@ import { getTopology } from '../../offline';
 import type { SimulationResult } from '../../types';
 import { ChipLayer } from './ChipLayer';
 import { FabricLinksLayer } from './FabricLinksLayer';
+import { PacketLayer } from './PacketLayer';
 import { TopologyDecorLayer } from './TopologyDecorLayer';
 
 export const MAX_DPR = 2;
@@ -44,6 +45,8 @@ export class SceneManager {
   private chipLayer: ChipLayer | null = null;
   private topologyDecor: TopologyDecorLayer | null = null;
   private linksLayer: FabricLinksLayer | null = null;
+  private packetLayer: PacketLayer | null = null;
+  private playbackTimeMs = 0;
   private simulation: SimulationResult | null = null;
 
   constructor(container: HTMLElement) {
@@ -96,6 +99,8 @@ export class SceneManager {
     this.scene.add(this.topologyDecor.group);
     this.linksLayer = new FabricLinksLayer();
     this.scene.add(this.linksLayer.group);
+    this.packetLayer = new PacketLayer();
+    this.scene.add(this.packetLayer.group);
     this.chipLayer = new ChipLayer();
     this.scene.add(this.chipLayer.group);
 
@@ -151,6 +156,8 @@ export class SceneManager {
     const topo = getTopology(result.topologyId);
     this.topologyDecor?.update(topo);
     this.linksLayer?.update(result, topo);
+    this.packetLayer?.setPlayback(result.playback, this.linksLayer);
+    this.packetLayer?.update(this.playbackTimeMs);
     this.chipLayer?.update(result, topo, selectedChip);
   }
 
@@ -158,6 +165,16 @@ export class SceneManager {
     if (this.simulation) {
       this.chipLayer?.update(this.simulation, getTopology(this.simulation.topologyId), selectedChip);
     }
+  }
+
+  /** Drives the packet layer from the shared Gantt/playback clock. */
+  setPlaybackTime(timeMs: number): void {
+    this.playbackTimeMs = timeMs;
+    this.packetLayer?.update(timeMs);
+  }
+
+  getPlaybackTime(): number {
+    return this.playbackTimeMs;
   }
 
   /** Registers a per-frame hook (packet motion, halo pulses, etc.). */
@@ -174,6 +191,7 @@ export class SceneManager {
       const delta = Math.min(0.1, Math.max(0, (now - this.lastTime) / 1000));
       this.lastTime = now;
       this.controls.update();
+      this.packetLayer?.update(this.playbackTimeMs, now / 1000);
       if (this.onBeforeRender) this.onBeforeRender(now / 1000, delta);
       this.renderer.render(this.scene, this.camera);
       this.raf = window.requestAnimationFrame(tick);
@@ -213,6 +231,8 @@ export class SceneManager {
     }
 
     this.controls.dispose();
+    this.packetLayer?.dispose();
+    this.packetLayer = null;
     this.linksLayer?.dispose();
     this.linksLayer = null;
     this.topologyDecor?.dispose();

@@ -69,6 +69,7 @@ export default function Studio() {
           result={engine.result}
           selectedChip={engine.selectedChip}
           onSelectChip={engine.selectChip}
+          playbackTimeMs={engine.playbackTimeMs}
         />
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">

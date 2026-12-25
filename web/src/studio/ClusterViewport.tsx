@@ -11,6 +11,7 @@ export interface ClusterViewportProps {
   result?: SimulationResult;
   selectedChip?: number | null;
   onSelectChip?: (index: number | null) => void;
+  playbackTimeMs?: number;
 }
 
 type ViewportStatus = 'initializing' | 'webgl' | 'fallback';
@@ -26,6 +27,7 @@ export function ClusterViewport({
   result,
   selectedChip = null,
   onSelectChip,
+  playbackTimeMs = 0,
 }: ClusterViewportProps) {
   const topology = result ? getTopology(result.topologyId) : null;
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -59,7 +61,8 @@ export function ClusterViewport({
   useEffect(() => {
     if (!managerRef.current || !result) return;
     managerRef.current.setSimulation(result, selectedChip);
-  }, [result, selectedChip]);
+    managerRef.current.setPlaybackTime(playbackTimeMs);
+  }, [result, selectedChip, playbackTimeMs]);
 
   return (
     <section
