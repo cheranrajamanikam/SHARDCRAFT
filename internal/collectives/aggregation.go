@@ -184,7 +184,7 @@ func LinkCongestionSummary(report *LinkAggregationReport) string {
 	if report == nil {
 		return "<nil aggregation>"
 	}
-	return fmt.Sprintf("links=%d flows=%d bytes=%.0f hottest=%s(%.0f) congested=%d",
+	return fmt.Sprintf("links=%d flow_bytes=%.0f link_bytes=%.0f hottest=%s(%.0f) congested=%d",
 		len(report.Links), report.TotalFlowBytes, report.TotalLinkBytes,
 		report.HottestLink, report.MaxLinkBytes, report.CongestedLinks)
 }
