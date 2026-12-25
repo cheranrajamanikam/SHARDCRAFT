@@ -107,6 +107,10 @@ export default function Studio() {
           result={engine.result}
           playbackTimeMs={engine.playbackTimeMs}
           onScrub={engine.setPlaybackTime}
+          playing={engine.playing}
+          onTogglePlay={engine.togglePlaying}
+          speed={engine.speed}
+          onSpeedChange={engine.setSpeed}
           className="mt-3"
         />
 
@@ -114,8 +118,8 @@ export default function Studio() {
           <div>
             <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
             <p className="sc-prose mt-1 text-[12.5px] text-white/42">
-              {engine.result.summary.mesh} on {engine.result.summary.topology} ? {engine.result.summary.ranks} active ranks ?{' '}
-              {engine.result.collectives.length} collectives scheduled ? {STUDIO_VIEW_LABELS[activeView]} layers mount here.
+              {engine.result.summary.mesh} on {engine.result.summary.topology} &middot; {engine.result.summary.ranks} active ranks &middot;{' '}
+              {engine.result.collectives.length} collectives scheduled &mdash; {STUDIO_VIEW_LABELS[activeView]} layers mount here.
             </p>
           </div>
         </div>

@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GanttChartSquare, Maximize2, Minus, Plus } from 'lucide-react';
+import { GanttChartSquare, Maximize2, Minus, Pause, Play, Plus } from 'lucide-react';
 import type { GanttStream, SimulationResult } from '../types';
 
 export interface GanttTimelineProps {
   result: SimulationResult;
   playbackTimeMs?: number;
   onScrub?: (timeMs: number) => void;
+  playing?: boolean;
+  onTogglePlay?: () => void;
+  speed?: number;
+  onSpeedChange?: (speed: number) => void;
   className?: string;
 }
+
+const SPEED_OPTIONS = [0.5, 1, 2, 4];
 
 const LABEL_W = 46;
 const TOP_PAD = 22;
@@ -58,6 +64,10 @@ export function GanttTimeline({
   result,
   playbackTimeMs = 0,
   onScrub,
+  playing = false,
+  onTogglePlay,
+  speed = 1,
+  onSpeedChange,
   className = '',
 }: GanttTimelineProps) {
   const { gantt } = result;
@@ -542,6 +552,60 @@ export function GanttTimeline({
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerLeave}
         />
+      </div>
+
+      {/* Transport + synchronized playhead scrubber */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.06] bg-[#080b0e]/70 px-2.5 py-2">
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          aria-label={playing ? 'Pause packet playback' : 'Play packet playback'}
+          aria-pressed={playing}
+          className="grid size-8 shrink-0 place-items-center rounded-xl border border-[#FF2E74]/35 bg-[#FF0F5B]/14 text-[#FF5C8D] transition-colors hover:bg-[#FF0F5B]/24 hover:text-white"
+        >
+          {playing ? <Pause size={13} /> : <Play size={13} className="translate-x-[1px]" />}
+        </button>
+
+        <span className="sc-mono w-[104px] shrink-0 text-[9.5px] tabular-nums text-white/58">
+          <span className="text-white/88">{Math.min(playbackTimeMs, stepMs).toFixed(2)}</span> / {stepMs.toFixed(2)} ms
+        </span>
+
+        <div className="relative min-w-[150px] flex-1">
+          <input
+            type="range"
+            data-testid="gantt-scrubber"
+            aria-label="Gantt playhead scrubber synchronized with 3D packets"
+            aria-valuetext={`${playbackTimeMs.toFixed(2)} of ${stepMs.toFixed(2)} milliseconds`}
+            min={0}
+            max={stepMs}
+            step={Math.max(0.001, stepMs / 600)}
+            value={Math.max(0, Math.min(stepMs, playbackTimeMs))}
+            onChange={(event) => onScrub?.(Number(event.target.value))}
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/[0.09] accent-[#FF2E74]"
+          />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-white/[0.07] bg-black/25 p-0.5" role="group" aria-label="Playback speed">
+          {SPEED_OPTIONS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={speed === option}
+              onClick={() => onSpeedChange?.(option)}
+              className={[
+                'sc-mono rounded-md px-1.5 py-0.5 text-[8.5px] transition-colors',
+                speed === option ? 'bg-white/[0.11] text-white' : 'text-white/38 hover:text-white/75',
+              ].join(' ')}
+            >
+              {option}x
+            </button>
+          ))}
+        </div>
+
+        <span className="sc-mono hidden shrink-0 items-center gap-1 text-[8px] text-white/28 xl:inline-flex">
+          <span className="size-1.5 rounded-full bg-[#FF2E74] shadow-[0_0_8px_rgba(255,46,116,0.9)]" />
+          playhead synced to {result.playback.paths.length} packet paths
+        </span>
       </div>
 
       <div className="sc-mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2 text-[8.5px] text-white/42">
