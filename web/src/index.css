@@ -561,6 +561,29 @@ h4,
   font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
 }
 
+/* Carousel collective-flow preview: packet racing a rank rail */
+.sc-preview-packet {
+  left: 28px;
+  animation: sc-preview-packet 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+@keyframes sc-preview-packet {
+  0% {
+    left: 28px;
+    opacity: 0.35;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 34px);
+    opacity: 0.35;
+  }
+}
+
 /* SHARDCRAFT Engine flow: 3D crimson core cube + animated beams */
 .sc-flow-dash {
   animation: sc-flow-dash 1.9s linear infinite;

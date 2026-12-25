@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { studioHref } from '../../lib/routes';
+import { CarouselPreview } from './CarouselPreviews';
 
 interface JourneyStep {
   index: number;
@@ -79,14 +80,6 @@ export interface HowItWorksProps {
   renderPreview?: (step: JourneyStep) => ReactNode;
 }
 
-function DefaultPreview({ label }: { label: string }) {
-  return (
-    <div className="flex h-[220px] items-center justify-center rounded-2xl border border-white/[0.08] bg-[#060709]">
-      <span className="sc-mono-caps text-white/30">{label}</span>
-    </div>
-  );
-}
-
 /**
  * Gallery-white "How It Works" journey carousel. Three oversized obsidian
  * cards glide horizontally with snap scrolling, prev/next controls, and
@@ -95,6 +88,7 @@ function DefaultPreview({ label }: { label: string }) {
 export function HowItWorks({ renderPreview }: HowItWorksProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState(0);
+  const previewRenderer = renderPreview ?? ((step: JourneyStep) => <CarouselPreview stepIndex={step.index} />);
 
   const scrollToIndex = useCallback((index: number) => {
     const clamped = Math.max(0, Math.min(JOURNEY_STEPS.length - 1, index));
@@ -227,7 +221,7 @@ export function HowItWorks({ renderPreview }: HowItWorksProps) {
               <p className="relative mt-4 text-[13.5px] leading-relaxed text-white/58">{step.body}</p>
 
               <div className="relative mt-6" data-preview-slot={step.index}>
-                {renderPreview ? renderPreview(step) : <DefaultPreview label={step.previewLabel} />}
+                {previewRenderer(step)}
               </div>
 
               <ul className="relative mt-6 space-y-2">
