@@ -100,9 +100,16 @@ func RunPipeline(in PipelineInput) (*PipelineResult, error) {
 	if preset == "" {
 		preset = "NVL72"
 	}
-	topo, err := topology.BuildPreset(preset)
-	if err != nil {
-		return nil, err
+	var topo *topology.TopologyGraph
+	if strings.EqualFold(strings.TrimSpace(preset), "ironwood-256") {
+		// Dedicated 256-chip Ironwood 3D torus (8x8x4) for the mega-batch
+		// workload; it is intentionally not part of the compact catalog.
+		topo = topology.BuildIronwood3DTorus(8, 8, 4)
+	} else {
+		topo, err = topology.BuildPreset(preset)
+		if err != nil {
+			return nil, err
+		}
 	}
 	if meshRanks > len(topo.Devices) {
 		return nil, fmt.Errorf("topology %s has %d devices, mesh needs %d", preset, len(topo.Devices), meshRanks)
