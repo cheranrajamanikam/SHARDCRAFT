@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
+import { StudioRail } from '../studio/StudioRail';
+import { STUDIO_VIEW_LABELS } from '../studio/types';
+import type { StudioView } from '../studio/types';
 
 /**
  * SHARDCRAFT Studio shell. A matte obsidian cockpit with a subtle
@@ -8,6 +12,8 @@ import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
  * across subsequent layers.
  */
 export default function Studio() {
+  const [activeView, setActiveView] = useState<StudioView>('mesh');
+
   return (
     <div className="studio-shell relative min-h-screen overflow-x-clip bg-[#050607] text-white">
       {/* Emerald-smoke atmospheric backdrop */}
@@ -47,11 +53,13 @@ export default function Studio() {
         </Link>
       </header>
 
-      <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 py-6 sm:px-6">
+      <StudioRail active={activeView} onChange={setActiveView} />
+
+      <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-6 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
         <div className="rounded-[1.75rem] border border-white/[0.07] bg-[#090b0e]/80 p-8 shadow-[0_40px_120px_-60px_rgba(0,0,0,1)] backdrop-blur-2xl">
           <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
           <h1 className="sc-display mt-3 text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-none tracking-[-0.05em] text-white">
-            Studio <span className="text-[#FF0F5B]">Booting</span>
+            {STUDIO_VIEW_LABELS[activeView]} <span className="text-[#FF0F5B]">Booting</span>
           </h1>
           <p className="sc-prose mt-4 max-w-xl text-[14px] leading-relaxed text-white/48">
             The 3D fabric viewport, sharding ribbon, MFU cockpit, Shardy IR inspector, overlap Gantt
