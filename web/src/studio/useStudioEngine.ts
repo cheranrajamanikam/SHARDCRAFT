@@ -17,6 +17,7 @@ import {
 import {
   runSimulation,
   runSimulationOffline,
+  runSweep,
   useConnectionStatus,
 } from '../lib/api';
 import type { ConnectionStatus } from '../types';
@@ -24,6 +25,7 @@ import type {
   ChaosConfig,
   ChaosPresetId,
   CollectiveAlgorithm,
+  ParetoRun,
   RunRequest,
   SimulationResult,
   TopologyId,
@@ -44,6 +46,10 @@ export interface StudioEngine {
   notice?: string;
   loadingLive: boolean;
   repropagating: boolean;
+  paretoRuns: ParetoRun[];
+  paretoSource: 'offline' | 'live';
+  sweeping: boolean;
+  sweepPareto: () => void;
   connection: ConnectionStatus;
   playbackTimeMs: number;
   playing: boolean;
@@ -138,6 +144,9 @@ export function useStudioEngine(): StudioEngine {
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const [loadingLive, setLoadingLive] = useState(false);
   const [repropagating, setRepropagating] = useState(false);
+  const [paretoOverride, setParetoOverride] = useState<ParetoRun[] | null>(null);
+  const [paretoSource, setParetoSource] = useState<'offline' | 'live'>('offline');
+  const [sweeping, setSweeping] = useState(false);
 
   // Instant offline re-simulation + debounced live overlay.
   useEffect(() => {
@@ -147,6 +156,8 @@ export function useStudioEngine(): StudioEngine {
     setNotice(undefined);
     setPlaybackTimeMs(0);
     setRepropagating(true);
+    setParetoOverride(null);
+    setParetoSource('offline');
     const repropTimer = window.setTimeout(() => setRepropagating(false), 520);
 
     let cancelled = false;
@@ -296,6 +307,19 @@ export function useStudioEngine(): StudioEngine {
     if (linkId !== null) setSelectedChip(null);
   }, []);
 
+  const sweepPareto = useCallback(() => {
+    setSweeping(true);
+    runSweep(request)
+      .then((outcome) => {
+        setParetoOverride(outcome.runs);
+        setParetoSource(outcome.source);
+      })
+      .catch(() => {
+        /* keep current sweep */
+      })
+      .finally(() => setSweeping(false));
+  }, [request]);
+
   const refreshLive = useCallback(() => setReloadToken((n) => n + 1), []);
 
   return {
@@ -311,6 +335,10 @@ export function useStudioEngine(): StudioEngine {
     notice,
     loadingLive,
     repropagating,
+    paretoRuns: paretoOverride ?? result.pareto,
+    paretoSource,
+    sweeping,
+    sweepPareto,
     connection,
     playbackTimeMs,
     playing,

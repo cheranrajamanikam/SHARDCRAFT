@@ -13,6 +13,7 @@ import { MfuBreakdown } from '../studio/MfuBreakdown';
 import { ShardyEditor } from '../studio/ShardyEditor';
 import { ShardyRounds } from '../studio/ShardyRounds';
 import { MfuGauge } from '../studio/MfuGauge';
+import { ParetoSweep } from '../studio/ParetoSweep';
 import { PerfTable } from '../studio/PerfTable';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
@@ -127,6 +128,17 @@ export default function Studio() {
         </div>
 
         <PerfTable result={engine.result} className="mt-3" />
+
+        <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <ParetoSweep
+            runs={engine.paretoRuns}
+            currentAlgorithm={engine.result.algorithm}
+            source={engine.paretoSource}
+            sweeping={engine.sweeping}
+            onSweep={engine.sweepPareto}
+            onApplyAlgorithm={engine.setAlgorithm}
+          />
+        </div>
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
