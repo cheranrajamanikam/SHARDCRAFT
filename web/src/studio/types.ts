@@ -1,3 +1,5 @@
+export type CameraPreset = 'isometric' | 'top' | 'rack' | 'reset' | 'orbit';
+
 export type StudioView = 'mesh' | 'shardy' | 'gantt' | 'collectives' | 'chaos' | 'export';
 
 export const STUDIO_VIEW_ORDER: StudioView[] = [

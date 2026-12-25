@@ -569,7 +569,7 @@ export interface RunRequest {
   algo?: string;
   hardware_profile?: string;
   chaos_preset?: string;
-  chaos?: string;
+  chaos?: string | Partial<ChaosConfig>;
   seed?: number;
   auto_shard?: boolean;
   frames?: number;

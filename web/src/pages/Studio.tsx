@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
+import { CommandBar } from '../studio/CommandBar';
 import { StudioRail } from '../studio/StudioRail';
 import { STUDIO_VIEW_LABELS } from '../studio/types';
-import type { StudioView } from '../studio/types';
+import { useStudioEngine } from '../studio/useStudioEngine';
 
 /**
  * SHARDCRAFT Studio shell. A matte obsidian cockpit with a subtle
@@ -12,7 +12,8 @@ import type { StudioView } from '../studio/types';
  * across subsequent layers.
  */
 export default function Studio() {
-  const [activeView, setActiveView] = useState<StudioView>('mesh');
+  const engine = useStudioEngine();
+  const activeView = engine.view;
 
   return (
     <div className="studio-shell relative min-h-screen overflow-x-clip bg-[#050607] text-white">
@@ -53,17 +54,20 @@ export default function Studio() {
         </Link>
       </header>
 
-      <StudioRail active={activeView} onChange={setActiveView} />
+      <StudioRail active={activeView} onChange={engine.setView} />
 
-      <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-6 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
-        <div className="rounded-[1.75rem] border border-white/[0.07] bg-[#090b0e]/80 p-8 shadow-[0_40px_120px_-60px_rgba(0,0,0,1)] backdrop-blur-2xl">
+      <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-4 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
+        <CommandBar engine={engine} />
+
+        <div className="studio-panel mt-3 p-8">
           <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
           <h1 className="sc-display mt-3 text-[clamp(2rem,4vw,3.2rem)] font-extrabold leading-none tracking-[-0.05em] text-white">
-            {STUDIO_VIEW_LABELS[activeView]} <span className="text-[#FF0F5B]">Booting</span>
+            {STUDIO_VIEW_LABELS[activeView]} <span className="text-[#FF0F5B]">Cockpit</span>
           </h1>
           <p className="sc-prose mt-4 max-w-xl text-[14px] leading-relaxed text-white/48">
-            The 3D fabric viewport, sharding ribbon, MFU cockpit, Shardy IR inspector, overlap Gantt
-            and chaos lab are mounting into this shell.
+            {engine.result.summary.mesh} on {engine.result.summary.topology} · {engine.result.summary.ranks} active ranks ·{' '}
+            {engine.result.collectives.length} collectives scheduled. The 3D fabric viewport, KPI strip, sharding ribbon,
+            MFU cockpit, Gantt, Shardy IR, chaos lab and exports mount here next.
           </p>
         </div>
       </main>
