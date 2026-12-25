@@ -217,6 +217,57 @@ body {
     linear-gradient(135deg, #050507 0%, #1a0410 44%, #4c0519 60%, #09090c 100%);
 }
 
+/* Pointer-lit architectural grid layers (ObsidianGrid component) */
+.sc-obsidian-grid-base {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: var(--sc-grid-cell, 64px) var(--sc-grid-cell, 64px);
+}
+
+.sc-obsidian-grid-sub {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: var(--sc-grid-sub, 16px) var(--sc-grid-sub, 16px);
+  mask-image: radial-gradient(circle var(--sc-grid-radius, 320px) at var(--sc-grid-x, 50%) var(--sc-grid-y, 50%), black, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle var(--sc-grid-radius, 320px) at var(--sc-grid-x, 50%) var(--sc-grid-y, 50%), black, transparent 78%);
+}
+
+.sc-obsidian-grid-lit {
+  background-image:
+    linear-gradient(to right, var(--sc-grid-line, rgba(255, 46, 116, 0.55)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sc-grid-line, rgba(255, 46, 116, 0.55)) 1px, transparent 1px);
+  background-size: var(--sc-grid-cell, 64px) var(--sc-grid-cell, 64px);
+  mask-image: radial-gradient(circle calc(var(--sc-grid-radius, 320px) * 0.86) at var(--sc-grid-x, 50%) var(--sc-grid-y, 50%), black, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle calc(var(--sc-grid-radius, 320px) * 0.86) at var(--sc-grid-x, 50%) var(--sc-grid-y, 50%), black, transparent 72%);
+  opacity: calc(0.25 + 0.75 * var(--sc-grid-lit, 1));
+  transition: opacity 0.4s var(--sc-ease-out);
+}
+
+.sc-obsidian-grid-glow {
+  background: radial-gradient(
+    circle calc(var(--sc-grid-radius, 320px) * 1.7) at var(--sc-grid-x, 50%) var(--sc-grid-y, 50%),
+    var(--sc-grid-glow, rgba(255, 15, 91, 0.11)),
+    transparent 70%
+  );
+  opacity: calc(0.35 + 0.65 * var(--sc-grid-lit, 1));
+  transition: opacity 0.5s var(--sc-ease-out);
+}
+
+.sc-obsidian-grid-vignette {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, transparent 40%, rgba(5, 5, 7, 0.55) 100%),
+    linear-gradient(to bottom, transparent 60%, var(--sc-obsidian, #050507) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-obsidian-grid-lit,
+  .sc-obsidian-grid-glow {
+    transition: none;
+  }
+}
+
 .sc-hover-grid-cell {
   transition:
     background-color 0.35s var(--sc-ease-out),
