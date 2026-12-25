@@ -1,5 +1,6 @@
-import { ListFilter, Table2 } from 'lucide-react';
-import type { CollectiveOp, CollectiveStatus, SimulationResult } from '../types';
+import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ListFilter, Search, Table2, X } from 'lucide-react';
+import type { CollectiveKind, CollectiveOp, CollectiveStatus, SimulationResult } from '../types';
 
 export interface PerfTableProps {
   result: SimulationResult;
@@ -20,7 +21,22 @@ export function formatBytes(bytes: number): string {
   return `${bytes.toFixed(0)} B`;
 }
 
-const HEADERS = [
+type SortKey =
+  | 'name'
+  | 'kind'
+  | 'algorithm'
+  | 'tensor'
+  | 'axes'
+  | 'bytes'
+  | 'durationMs'
+  | 'exposedMs'
+  | 'overlapPct'
+  | 'bandwidthGBs'
+  | 'status';
+
+type SortDir = 'asc' | 'desc';
+
+const HEADERS: { id: SortKey; label: string; align: 'left' | 'right' }[] = [
   { id: 'name', label: 'Collective / Op', align: 'left' },
   { id: 'kind', label: 'Type', align: 'left' },
   { id: 'algorithm', label: 'Algorithm', align: 'left' },
@@ -32,14 +48,81 @@ const HEADERS = [
   { id: 'overlapPct', label: 'Overlap', align: 'right' },
   { id: 'bandwidthGBs', label: 'BW', align: 'right' },
   { id: 'status', label: 'Status', align: 'right' },
-] as const;
+];
+
+const ALL_KINDS: CollectiveKind[] = ['AllReduce', 'AllGather', 'ReduceScatter', 'AllToAll', 'CollectivePermute'];
+
+function compareRows(a: CollectiveOp, b: CollectiveOp, key: SortKey, dir: SortDir): number {
+  const sign = dir === 'asc' ? 1 : -1;
+  switch (key) {
+    case 'bytes':
+    case 'durationMs':
+    case 'exposedMs':
+    case 'overlapPct':
+    case 'bandwidthGBs': {
+      const av = a[key] as number;
+      const bv = b[key] as number;
+      return (av - bv) * sign;
+    }
+    case 'axes':
+      return a.axes.join(',').localeCompare(b.axes.join(',')) * sign;
+    case 'name':
+    case 'kind':
+    case 'algorithm':
+    case 'tensor':
+    case 'status':
+      return String(a[key]).localeCompare(String(b[key])) * sign;
+    default:
+      return 0;
+  }
+}
 
 /**
  * Matte Collective & Op Performance Table with tabular mono alignment,
- * status pills, critical-path markers, overlap meters and payload sizes.
+ * status pills, critical-path markers, overlap meters, payload sizes,
+ * free-text search, collective-type filter and sortable columns.
  */
 export function PerfTable({ result, className = '' }: PerfTableProps) {
   const rows: CollectiveOp[] = result.collectives;
+  const [query, setQuery] = useState('');
+  const [kindFilter, setKindFilter] = useState<'all' | CollectiveKind>('all');
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+
+  const availableKinds = useMemo(() => {
+    const set = new Set<CollectiveKind>();
+    for (const row of rows) set.add(row.kind);
+    return ALL_KINDS.filter((k) => set.has(k));
+  }, [rows]);
+
+  const visibleRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = rows.filter((op) => {
+      if (kindFilter !== 'all' && op.kind !== kindFilter) return false;
+      if (!q) return true;
+      const hay = [op.name, op.kind, op.algorithm, op.tensor, op.axes.join(' '), op.status].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+    if (sortKey) {
+      list = [...list].sort((a, b) => compareRows(a, b, sortKey, sortDir) || a.name.localeCompare(b.name));
+    }
+    return list;
+  }, [rows, query, kindFilter, sortKey, sortDir]);
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey !== key) {
+      setSortKey(key);
+      setSortDir(key === 'name' || key === 'kind' || key === 'algorithm' || key === 'tensor' ? 'asc' : 'desc');
+      return;
+    }
+    setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+  };
+
+  const hasFilters = query.trim().length > 0 || kindFilter !== 'all';
+  const clearFilters = () => {
+    setQuery('');
+    setKindFilter('all');
+  };
 
   return (
     <section
@@ -59,30 +142,120 @@ export function PerfTable({ result, className = '' }: PerfTableProps) {
         </div>
         <span className="sc-mono inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-black/25 px-2.5 py-1 text-[8.5px] text-white/48">
           <ListFilter size={10} />
-          {rows.length} collectives · {result.algorithm}
+          {visibleRows.length === rows.length ? `${rows.length} collectives` : `${visibleRows.length} of ${rows.length} collectives`} ·{' '}
+          {result.algorithm}
         </span>
+      </div>
+
+      {/* Search, type filter, sort summary */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[190px] flex-1 sm:max-w-[300px]">
+          <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/32" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search collective, tensor, algorithm..."
+            aria-label="Search collectives"
+            data-testid="perf-search"
+            className="sc-mono h-8 w-full rounded-xl border border-white/[0.08] bg-[#0b0e11]/85 pl-8 pr-8 text-[10.5px] text-white/82 placeholder:text-white/28 outline-none transition-colors focus:border-[#FF2E74]/45"
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear collective search"
+              onClick={() => setQuery('')}
+              className="absolute right-2 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-md text-white/38 hover:bg-white/[0.06] hover:text-white"
+            >
+              <X size={11} />
+            </button>
+          ) : null}
+        </div>
+
+        <label className="relative">
+          <span className="sr-only">Filter by collective type</span>
+          <select
+            value={kindFilter}
+            onChange={(event) => setKindFilter(event.target.value as 'all' | CollectiveKind)}
+            aria-label="Filter by collective type"
+            data-testid="perf-kind-filter"
+            className="sc-mono h-8 appearance-none rounded-xl border border-white/[0.08] bg-[#0b0e11]/85 pl-3 pr-7 text-[10.5px] text-white/72 outline-none transition-colors focus:border-[#FF2E74]/45"
+          >
+            <option value="all">All types</option>
+            {availableKinds.map((kind) => (
+              <option key={kind} value={kind}>
+                {kind}
+              </option>
+            ))}
+          </select>
+          <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[8px] text-white/36">
+            ▾
+          </span>
+        </label>
+
+        {sortKey ? (
+          <span className="sc-mono inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-2.5 text-[9px] text-white/48">
+            sorted by <span className="text-white/82">{HEADERS.find((h) => h.id === sortKey)?.label}</span>
+            {sortDir === 'asc' ? <ArrowUp size={10} /> : <ArrowDown size={10} />}
+          </span>
+        ) : null}
+
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="sc-mono inline-flex h-8 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 text-[9.5px] text-white/56 transition-colors hover:border-white/20 hover:text-white"
+          >
+            <X size={10} /> Clear filters
+          </button>
+        ) : null}
       </div>
 
       <div className="mt-3 overflow-x-auto rounded-xl border border-white/[0.06]">
         <table className="w-full min-w-[940px] border-collapse text-left">
           <thead>
             <tr className="border-b border-white/[0.07] bg-white/[0.028]">
-              {HEADERS.map((header) => (
-                <th
-                  key={header.id}
-                  scope="col"
-                  className={[
-                    'sc-mono-caps whitespace-nowrap px-3 py-2.5 text-[7.5px] font-semibold text-white/40',
-                    header.align === 'right' ? 'text-right' : 'text-left',
-                  ].join(' ')}
-                >
-                  {header.label}
-                </th>
-              ))}
+              {HEADERS.map((header) => {
+                const active = sortKey === header.id;
+                const ariaSort = active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+                return (
+                  <th
+                    key={header.id}
+                    scope="col"
+                    aria-sort={ariaSort}
+                    className={[
+                      'sc-mono-caps whitespace-nowrap px-3 py-2 text-[7.5px] font-semibold text-white/40',
+                      header.align === 'right' ? 'text-right' : 'text-left',
+                    ].join(' ')}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(header.id)}
+                      data-testid={`sort-${header.id}`}
+                      className={[
+                        'inline-flex items-center gap-1 rounded-md px-1 py-0.5 uppercase tracking-[inherit] transition-colors hover:text-white',
+                        header.align === 'right' ? 'flex-row-reverse' : '',
+                        active ? 'text-white' : '',
+                      ].join(' ')}
+                    >
+                      {header.label}
+                      {active ? (
+                        sortDir === 'asc' ? (
+                          <ArrowUp size={9} />
+                        ) : (
+                          <ArrowDown size={9} />
+                        )
+                      ) : (
+                        <ArrowUpDown size={9} className="opacity-40" />
+                      )}
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
-            {rows.map((op) => (
+            {visibleRows.map((op) => (
               <tr
                 key={op.id}
                 data-testid="perf-row"
@@ -172,10 +345,21 @@ export function PerfTable({ result, className = '' }: PerfTableProps) {
                 </td>
               </tr>
             ))}
-            {rows.length === 0 ? (
+            {visibleRows.length === 0 ? (
               <tr>
-                <td colSpan={HEADERS.length} className="px-3 py-8 text-center text-[11px] text-white/36">
-                  No collectives scheduled for this workload.
+                <td colSpan={HEADERS.length} className="px-3 py-8 text-center">
+                  <p className="text-[11px] text-white/40">
+                    {rows.length === 0 ? 'No collectives scheduled for this workload.' : 'No collectives match the current filter.'}
+                  </p>
+                  {hasFilters ? (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="sc-mono mt-2 rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[9.5px] text-white/62 hover:text-white"
+                    >
+                      Reset search &amp; filter
+                    </button>
+                  ) : null}
                 </td>
               </tr>
             ) : null}
@@ -188,12 +372,12 @@ export function PerfTable({ result, className = '' }: PerfTableProps) {
           <span className="size-1.5 rounded-full bg-[#FF2E74]" /> critical path
         </span>
         <span>
-          {rows.filter((r) => r.status === 'optimal').length} optimal ·{' '}
-          <span className="text-[#FCD34D]">{rows.filter((r) => r.status === 'bottleneck').length} bottleneck</span> ·{' '}
-          <span className="text-[#FF8FB3]">{rows.filter((r) => r.status === 'congested').length} congested</span>
+          {visibleRows.filter((r) => r.status === 'optimal').length} optimal ·{' '}
+          <span className="text-[#FCD34D]">{visibleRows.filter((r) => r.status === 'bottleneck').length} bottleneck</span> ·{' '}
+          <span className="text-[#FF8FB3]">{visibleRows.filter((r) => r.status === 'congested').length} congested</span>
         </span>
         <span className="ml-auto text-white/26">
-          total collective time {rows.reduce((sum, r) => sum + r.durationMs, 0).toFixed(2)} ms
+          total collective time {visibleRows.reduce((sum, r) => sum + r.durationMs, 0).toFixed(2)} ms
         </span>
       </div>
     </section>
