@@ -61,9 +61,16 @@ func validateAllToAllDemand(ctx *PlanContext, opts PlanOptions) (float64, float6
 	if !finitePositive(scale) {
 		return 0, 0, fmt.Errorf("demand scale must be positive and finite, got %v", scale)
 	}
-	total := d.Total() * scale
+	total := 0.0
+	for i := 0; i < ctx.P; i++ {
+		for j := 0; j < ctx.P; j++ {
+			if i != j {
+				total += d.At(i, j) * scale
+			}
+		}
+	}
 	if !finitePositive(total) {
-		return 0, 0, fmt.Errorf("demand matrix has no positive payload")
+		return 0, 0, fmt.Errorf("demand matrix has no positive off-diagonal payload")
 	}
 	return scale, total, nil
 }
@@ -83,13 +90,22 @@ func buildPairwiseAllToAllPlan(ctx *PlanContext, demand *DemandMatrix, demandSca
 	plan.Metadata["shift_rounds"] = fmt.Sprintf("%d", maxInt(P-1, 0))
 	plan.Metadata["slice_bytes"] = fmt.Sprintf("%g", chunk)
 	if demand != nil {
-		demandTotal := demand.Total() * demandScale
-		plan.Op.Bytes = demandTotal
-		chunk = demandTotal / float64(P*P)
+		demandFull := demand.Total() * demandScale
+		networkBytes := 0.0
+		for i := 0; i < P; i++ {
+			for j := 0; j < P; j++ {
+				if i != j {
+					networkBytes += demand.At(i, j) * demandScale
+				}
+			}
+		}
+		plan.Op.Bytes = networkBytes
+		chunk = networkBytes / float64(P*maxInt(P-1, 1))
 		plan.Metadata["slice_bytes"] = fmt.Sprintf("%g", chunk)
 		plan.Metadata["demand_matrix"] = "true"
 		plan.Metadata["demand_kind"] = demand.Kind
-		plan.Metadata["demand_total_bytes"] = fmt.Sprintf("%g", demandTotal)
+		plan.Metadata["demand_total_bytes"] = fmt.Sprintf("%g", demandFull)
+		plan.Metadata["network_bytes"] = fmt.Sprintf("%g", networkBytes)
 		plan.Metadata["demand_scale"] = fmt.Sprintf("%g", demandScale)
 	}
 	if P <= 1 {
