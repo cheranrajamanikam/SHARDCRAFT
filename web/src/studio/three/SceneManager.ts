@@ -4,6 +4,7 @@ import { getTopology } from '../../offline';
 import type { SimulationResult } from '../../types';
 import { ChipLayer } from './ChipLayer';
 import { FabricLinksLayer } from './FabricLinksLayer';
+import { HaloLayer } from './HaloLayer';
 import { PacketLayer } from './PacketLayer';
 import { TopologyDecorLayer } from './TopologyDecorLayer';
 
@@ -46,6 +47,7 @@ export class SceneManager {
   private topologyDecor: TopologyDecorLayer | null = null;
   private linksLayer: FabricLinksLayer | null = null;
   private packetLayer: PacketLayer | null = null;
+  private haloLayer: HaloLayer | null = null;
   private playbackTimeMs = 0;
   private simulation: SimulationResult | null = null;
 
@@ -101,6 +103,8 @@ export class SceneManager {
     this.scene.add(this.linksLayer.group);
     this.packetLayer = new PacketLayer();
     this.scene.add(this.packetLayer.group);
+    this.haloLayer = new HaloLayer();
+    this.scene.add(this.haloLayer.group);
     this.chipLayer = new ChipLayer();
     this.scene.add(this.chipLayer.group);
 
@@ -158,6 +162,7 @@ export class SceneManager {
     this.linksLayer?.update(result, topo);
     this.packetLayer?.setPlayback(result.playback, this.linksLayer);
     this.packetLayer?.update(this.playbackTimeMs);
+    this.haloLayer?.setSimulation(result, topo, this.linksLayer);
     this.chipLayer?.update(result, topo, selectedChip);
   }
 
@@ -192,6 +197,7 @@ export class SceneManager {
       this.lastTime = now;
       this.controls.update();
       this.packetLayer?.update(this.playbackTimeMs, now / 1000);
+      this.haloLayer?.update(now / 1000);
       if (this.onBeforeRender) this.onBeforeRender(now / 1000, delta);
       this.renderer.render(this.scene, this.camera);
       this.raf = window.requestAnimationFrame(tick);
@@ -231,6 +237,8 @@ export class SceneManager {
     }
 
     this.controls.dispose();
+    this.haloLayer?.dispose();
+    this.haloLayer = null;
     this.packetLayer?.dispose();
     this.packetLayer = null;
     this.linksLayer?.dispose();
