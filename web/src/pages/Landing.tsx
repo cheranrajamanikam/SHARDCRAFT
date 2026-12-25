@@ -2,6 +2,7 @@ import Hero from '../components/landing/Hero';
 import EcosystemStrip from '../components/landing/EcosystemStrip';
 import EngineFlow from '../components/landing/EngineFlow';
 import BentoHub from '../components/landing/BentoHub';
+import PresetMarquee from '../components/landing/PresetMarquee';
 import HowItWorks from '../components/landing/HowItWorks';
 import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
@@ -19,6 +20,7 @@ export default function Landing() {
         <EngineFlow />
         <HowItWorks />
         <BentoHub />
+        <PresetMarquee />
       </main>
     </div>
   );
