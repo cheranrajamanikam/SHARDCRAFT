@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getTopology } from '../../offline';
 import type { SimulationResult } from '../../types';
 import { ChipLayer } from './ChipLayer';
+import { FabricLinksLayer } from './FabricLinksLayer';
 import { TopologyDecorLayer } from './TopologyDecorLayer';
 
 export const MAX_DPR = 2;
@@ -42,6 +43,7 @@ export class SceneManager {
   private onBeforeRender: SceneBeforeRender | null = null;
   private chipLayer: ChipLayer | null = null;
   private topologyDecor: TopologyDecorLayer | null = null;
+  private linksLayer: FabricLinksLayer | null = null;
   private simulation: SimulationResult | null = null;
 
   constructor(container: HTMLElement) {
@@ -92,6 +94,8 @@ export class SceneManager {
     this.addBaseStage();
     this.topologyDecor = new TopologyDecorLayer();
     this.scene.add(this.topologyDecor.group);
+    this.linksLayer = new FabricLinksLayer();
+    this.scene.add(this.linksLayer.group);
     this.chipLayer = new ChipLayer();
     this.scene.add(this.chipLayer.group);
 
@@ -146,6 +150,7 @@ export class SceneManager {
     this.simulation = result;
     const topo = getTopology(result.topologyId);
     this.topologyDecor?.update(topo);
+    this.linksLayer?.update(result, topo);
     this.chipLayer?.update(result, topo, selectedChip);
   }
 
@@ -208,6 +213,8 @@ export class SceneManager {
     }
 
     this.controls.dispose();
+    this.linksLayer?.dispose();
+    this.linksLayer = null;
     this.topologyDecor?.dispose();
     this.topologyDecor = null;
     this.chipLayer?.dispose();
