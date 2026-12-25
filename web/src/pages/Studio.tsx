@@ -5,6 +5,7 @@ import { AxisRibbon } from '../studio/AxisRibbon';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
 import { KpiStrip } from '../studio/KpiStrip';
+import { MfuBreakdown } from '../studio/MfuBreakdown';
 import { MfuGauge } from '../studio/MfuGauge';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
@@ -92,6 +93,7 @@ export default function Studio() {
 
           <aside aria-label="MFU cockpit" className="flex flex-col gap-3">
             <MfuGauge result={engine.result} />
+            <MfuBreakdown breakdown={engine.result.breakdown} />
           </aside>
         </div>
 
