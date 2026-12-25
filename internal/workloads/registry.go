@@ -69,6 +69,43 @@ var (
 	aliasMap = map[string]string{}
 )
 
+// catalogOrder is the flagship presentation order used by the API, studio,
+// and CLI. Presets are still registered from package init in file order.
+var catalogOrder = []string{
+	"llama-405b",
+	"deepseek-moe",
+	"long-context-ring",
+	"fsdp-zero3",
+	"megatron-tp8",
+	"dualpipe",
+	"multimodal-vlm",
+	"fp8-disagg",
+	"moe-hot-expert",
+	"hpc-3d-fft",
+	"ironwood-256",
+	"shardy-playground",
+}
+
+func orderedIDs() []string {
+	rank := make(map[string]int, len(catalogOrder))
+	for i, id := range catalogOrder {
+		rank[id] = i
+	}
+	out := append([]string(nil), order...)
+	sort.SliceStable(out, func(i, j int) bool {
+		ri, oki := rank[out[i]]
+		rj, okj := rank[out[j]]
+		if oki && okj {
+			return ri < rj
+		}
+		if oki != okj {
+			return oki
+		}
+		return out[i] < out[j]
+	})
+	return out
+}
+
 func canonicalKey(s string) string {
 	key := strings.ToLower(strings.TrimSpace(s))
 	key = strings.ReplaceAll(key, "_", "-")
@@ -230,8 +267,9 @@ func Graph(id string) (*ir.ComputationGraph, error) {
 
 // All returns all registered presets in registration order.
 func All() []WorkloadPreset {
-	out := make([]WorkloadPreset, 0, len(order))
-	for _, id := range order {
+	ids := orderedIDs()
+	out := make([]WorkloadPreset, 0, len(ids))
+	for _, id := range ids {
 		p := registry[id].preset
 		p.Tags = append([]string(nil), p.Tags...)
 		out = append(out, p)
@@ -241,8 +279,9 @@ func All() []WorkloadPreset {
 
 // Infos returns compact catalog metadata in registration order.
 func Infos() []WorkloadInfo {
-	out := make([]WorkloadInfo, 0, len(order))
-	for _, id := range order {
+	ids := orderedIDs()
+	out := make([]WorkloadInfo, 0, len(ids))
+	for _, id := range ids {
 		info := registry[id].info
 		info.Tags = append([]string(nil), info.Tags...)
 		info.Axes = append([]string(nil), info.Axes...)
@@ -265,7 +304,7 @@ func Info(id string) (WorkloadInfo, bool) {
 
 // IDs returns canonical preset IDs in registration order.
 func IDs() []string {
-	return append([]string(nil), order...)
+	return orderedIDs()
 }
 
 // Count returns the number of registered presets.
@@ -275,7 +314,7 @@ func Count() int { return len(order) }
 func Categories() []string {
 	seen := map[string]bool{}
 	var out []string
-	for _, id := range order {
+	for _, id := range orderedIDs() {
 		c := registry[id].info.Category
 		if c != "" && !seen[c] {
 			seen[c] = true

@@ -179,7 +179,8 @@ func RunPipeline(in PipelineInput) (*PipelineResult, error) {
 		aggregate.Ranks = append(aggregate.Ranks, i)
 		aggregate.PerRankFinishNs[i] = 0
 	}
-	for i, pc := range pcs {
+	for i := range pcs {
+		pc := &pcs[i]
 		sr, err := sim.RunPlan(pc.Plan)
 		if err != nil {
 			return nil, fmt.Errorf("simulate %s: %w", pc.Op.ID, err)
