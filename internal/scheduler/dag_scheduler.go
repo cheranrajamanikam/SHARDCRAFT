@@ -31,19 +31,20 @@ type CommActivity struct {
 
 // ScheduleEvent is one timed compute or collective interval.
 type ScheduleEvent struct {
-	ID           string   `json:"id"`
-	OpID         string   `json:"op_id"`
-	Name         string   `json:"name"`
-	Stream       Stream   `json:"stream"`
-	Category     string   `json:"category"`
-	Kind         string   `json:"kind,omitempty"`
-	Rank         int      `json:"rank"`
-	StartMs      float64  `json:"start_ms"`
-	EndMs        float64  `json:"end_ms"`
-	DurationMs   float64  `json:"duration_ms"`
-	Bytes        float64  `json:"bytes,omitempty"`
-	Algorithm    string   `json:"algorithm,omitempty"`
-	Dependencies []string `json:"dependencies,omitempty"`
+	ID           string      `json:"id"`
+	OpID         string      `json:"op_id"`
+	Name         string      `json:"name"`
+	Stream       Stream      `json:"stream"`
+	Category     string      `json:"category"`
+	Kind         string      `json:"kind,omitempty"`
+	Rank         int         `json:"rank"`
+	StartMs      float64     `json:"start_ms"`
+	EndMs        float64     `json:"end_ms"`
+	DurationMs   float64     `json:"duration_ms"`
+	Bytes        float64     `json:"bytes,omitempty"`
+	Algorithm    string      `json:"algorithm,omitempty"`
+	OverlapMode  OverlapMode `json:"overlap_mode,omitempty"`
+	Dependencies []string    `json:"dependencies,omitempty"`
 }
 
 // DAGSchedule is the two-stream schedule of a computation graph.
