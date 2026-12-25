@@ -69,6 +69,8 @@ export default function Studio() {
           result={engine.result}
           selectedChip={engine.selectedChip}
           onSelectChip={engine.selectChip}
+          selectedLinkId={engine.selectedLinkId}
+          onSelectLink={engine.selectLink}
           playbackTimeMs={engine.playbackTimeMs}
         />
 

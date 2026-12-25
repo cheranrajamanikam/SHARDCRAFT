@@ -24,10 +24,25 @@ export function isWebGLSupported(): boolean {
 
 export type SceneBeforeRender = (elapsedSeconds: number, deltaSeconds: number) => void;
 
+export interface InspectCallbacks {
+  onHoverChip?: (index: number | null) => void;
+  onSelectChip?: (index: number | null) => void;
+  onHoverLink?: (linkId: string | null) => void;
+  onSelectLink?: (linkId: string | null) => void;
+}
+
+export interface ScenePick {
+  chip: number | null;
+  linkId: string | null;
+}
+
+const LINK_PICK_THRESHOLD = 0.42;
+const CLICK_DRAG_TOLERANCE = 5;
+
 /**
  * WebGLRenderer lifecycle manager for the Studio 3D fabric viewport.
  * Owns DPR capping (<= 2), OrbitControls, ResizeObserver-driven sizing,
- * animation loop and deterministic GPU resource disposal.
+ * pointer raycasting, animation loop and deterministic GPU resource disposal.
  */
 export class SceneManager {
   readonly scene: THREE.Scene;
@@ -50,6 +65,20 @@ export class SceneManager {
   private haloLayer: HaloLayer | null = null;
   private playbackTimeMs = 0;
   private simulation: SimulationResult | null = null;
+
+  // Raycast inspector state
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointerNdc = new THREE.Vector2();
+  private inspect: InspectCallbacks = {};
+  private hoveredChip: number | null = null;
+  private hoveredLink: string | null = null;
+  private pointerDownX = 0;
+  private pointerDownY = 0;
+  private pointerDownValid = false;
+  private readonly onPointerMove: (event: PointerEvent) => void;
+  private readonly onPointerLeave: () => void;
+  private readonly onPointerDown: (event: PointerEvent) => void;
+  private readonly onPointerUp: (event: PointerEvent) => void;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -79,6 +108,7 @@ export class SceneManager {
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.outline = 'none';
+    canvas.style.touchAction = 'none';
     canvas.setAttribute('aria-label', 'Interactive 3D cluster fabric viewport');
     canvas.setAttribute('role', 'img');
     container.appendChild(canvas);
@@ -107,6 +137,20 @@ export class SceneManager {
     this.scene.add(this.haloLayer.group);
     this.chipLayer = new ChipLayer();
     this.scene.add(this.chipLayer.group);
+
+    // Pointer inspector listeners
+    this.onPointerMove = (event) => this.handlePointerMove(event);
+    this.onPointerLeave = () => this.handlePointerLeave();
+    this.onPointerDown = (event) => {
+      this.pointerDownX = event.clientX;
+      this.pointerDownY = event.clientY;
+      this.pointerDownValid = true;
+    };
+    this.onPointerUp = (event) => this.handlePointerUp(event);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    canvas.addEventListener('pointerleave', this.onPointerLeave);
+    canvas.addEventListener('pointerdown', this.onPointerDown);
+    canvas.addEventListener('pointerup', this.onPointerUp);
 
     this.onWindowResize = () => this.resize();
     if (typeof ResizeObserver !== 'undefined') {
@@ -154,7 +198,7 @@ export class SceneManager {
     this.scene.add(floor);
   }
 
-  /** Updates chip-node heatmap and active selection from a simulation result. */
+  /** Updates chip-node heatmap, links, packets, halos and selection from a result. */
   setSimulation(result: SimulationResult, selectedChip: number | null = null): void {
     this.simulation = result;
     const topo = getTopology(result.topologyId);
@@ -172,6 +216,15 @@ export class SceneManager {
     }
   }
 
+  setSelectedLink(linkId: string | null): void {
+    this.linksLayer?.setSelectedLink(linkId);
+  }
+
+  /** Registers hover/selection callbacks from pointer raycasting. */
+  setInspectCallbacks(callbacks: InspectCallbacks): void {
+    this.inspect = callbacks;
+  }
+
   /** Drives the packet layer from the shared Gantt/playback clock. */
   setPlaybackTime(timeMs: number): void {
     this.playbackTimeMs = timeMs;
@@ -185,6 +238,102 @@ export class SceneManager {
   /** Registers a per-frame hook (packet motion, halo pulses, etc.). */
   setBeforeRender(hook: SceneBeforeRender | null): void {
     this.onBeforeRender = hook;
+  }
+
+  // ------------------------------------------------------------------
+  // Raycast inspector
+  // ------------------------------------------------------------------
+
+  private updatePointerNdc(event: PointerEvent): void {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const x = rect.width > 0 ? ((event.clientX - rect.left) / rect.width) * 2 - 1 : 0;
+    const y = rect.height > 0 ? -((event.clientY - rect.top) / rect.height) * 2 + 1 : 0;
+    this.pointerNdc.set(x, y);
+  }
+
+  /** Casts a ray from the pointer and resolves the nearest chip or fabric link. */
+  pickAtPointer(): ScenePick {
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    let chip: number | null = null;
+    let linkId: string | null = null;
+
+    const pickables = this.chipLayer?.getPickables() ?? [];
+    if (pickables.length > 0) {
+      const hits = this.raycaster.intersectObjects(pickables, false);
+      for (const hit of hits) {
+        if (typeof hit.instanceId === 'number' && hit.instanceId >= 0) {
+          chip = hit.instanceId;
+          break;
+        }
+      }
+    }
+
+    if (chip === null && this.linksLayer) {
+      const ray = this.raycaster.ray;
+      const segments = this.linksLayer.getSegments();
+      const thresholdSq = LINK_PICK_THRESHOLD * LINK_PICK_THRESHOLD;
+      let bestDistSq = thresholdSq;
+      const pointOnRay = new THREE.Vector3();
+      const pointOnSegment = new THREE.Vector3();
+      for (const seg of segments) {
+        const distSq = ray.distanceSqToSegment(seg.a, seg.b, pointOnRay, pointOnSegment);
+        if (distSq < bestDistSq) {
+          bestDistSq = distSq;
+          linkId = seg.id;
+        }
+      }
+    }
+
+    return { chip, linkId };
+  }
+
+  private handlePointerMove(event: PointerEvent): void {
+    if (this.disposed) return;
+    this.updatePointerNdc(event);
+    const pick = this.pickAtPointer();
+    const canvas = this.renderer.domElement;
+
+    if (pick.chip !== this.hoveredChip) {
+      this.hoveredChip = pick.chip;
+      this.inspect.onHoverChip?.(pick.chip);
+    }
+    if (pick.linkId !== this.hoveredLink) {
+      this.hoveredLink = pick.linkId;
+      this.inspect.onHoverLink?.(pick.linkId);
+    }
+    canvas.style.cursor = pick.chip !== null || pick.linkId !== null ? 'pointer' : 'grab';
+  }
+
+  private handlePointerLeave(): void {
+    if (this.hoveredChip !== null) {
+      this.hoveredChip = null;
+      this.inspect.onHoverChip?.(null);
+    }
+    if (this.hoveredLink !== null) {
+      this.hoveredLink = null;
+      this.inspect.onHoverLink?.(null);
+    }
+    this.renderer.domElement.style.cursor = '';
+  }
+
+  private handlePointerUp(event: PointerEvent): void {
+    if (this.disposed || !this.pointerDownValid) return;
+    const moved = Math.hypot(event.clientX - this.pointerDownX, event.clientY - this.pointerDownY);
+    this.pointerDownValid = false;
+    if (moved > CLICK_DRAG_TOLERANCE) return; // orbit drag, not a click
+
+    this.updatePointerNdc(event);
+    const pick = this.pickAtPointer();
+    if (pick.chip !== null) {
+      this.inspect.onSelectChip?.(pick.chip);
+      this.inspect.onSelectLink?.(null);
+    } else if (pick.linkId !== null) {
+      this.inspect.onSelectLink?.(pick.linkId);
+      this.inspect.onSelectChip?.(null);
+    } else {
+      this.inspect.onSelectChip?.(null);
+      this.inspect.onSelectLink?.(null);
+    }
   }
 
   start(): void {
@@ -229,6 +378,13 @@ export class SceneManager {
     this.disposed = true;
     this.stop();
     this.onBeforeRender = null;
+    this.inspect = {};
+
+    const canvas = this.renderer.domElement;
+    canvas.removeEventListener('pointermove', this.onPointerMove);
+    canvas.removeEventListener('pointerleave', this.onPointerLeave);
+    canvas.removeEventListener('pointerdown', this.onPointerDown);
+    canvas.removeEventListener('pointerup', this.onPointerUp);
 
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
@@ -272,7 +428,6 @@ export class SceneManager {
     this.scene.clear();
 
     this.renderer.dispose();
-    const canvas = this.renderer.domElement;
     if (canvas.parentElement === this.container) containerRemove(canvas);
   }
 }

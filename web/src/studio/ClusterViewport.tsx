@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, MousePointer2, Orbit } from 'lucide-react';
+import { Box, Cpu, Link2, MousePointer2, Orbit } from 'lucide-react';
 import { getTopology } from '../offline';
-import type { SimulationResult } from '../types';
+import type { LinkTelemetry, SimulationResult } from '../types';
 import { FallbackCanvas } from './three/FallbackCanvas';
 import { SceneManager, isWebGLSupported } from './three/SceneManager';
 
@@ -11,10 +11,141 @@ export interface ClusterViewportProps {
   result?: SimulationResult;
   selectedChip?: number | null;
   onSelectChip?: (index: number | null) => void;
+  selectedLinkId?: string | null;
+  onSelectLink?: (linkId: string | null) => void;
   playbackTimeMs?: number;
 }
 
 type ViewportStatus = 'initializing' | 'webgl' | 'fallback';
+
+const STATUS_TONE: Record<LinkTelemetry['status'], string> = {
+  healthy: 'border-[#B4F558]/25 bg-[#0F291E]/60 text-[#B4F558]',
+  congested: 'border-[#FF2E74]/30 bg-[#FF0F5B]/12 text-[#FF8FB3]',
+  throttled: 'border-[#F59E0B]/30 bg-[#F59E0B]/12 text-[#FCD34D]',
+  down: 'border-red-500/30 bg-red-500/12 text-red-300',
+};
+
+function InspectorCard({
+  result,
+  chip,
+  link,
+  hovered,
+}: {
+  result: SimulationResult;
+  chip: number | null;
+  link: LinkTelemetry | null;
+  hovered: boolean;
+}) {
+  if (chip !== null) {
+    const topo = getTopology(result.topologyId);
+    const totalChips = Math.max(topo.chips, 1);
+    const incident = result.links.filter((l) => l.srcIndex === chip || l.dstIndex === chip);
+    const maxUtil = incident.reduce((acc, l) => Math.max(acc, l.utilization), 0);
+    const maxCong = incident.reduce((acc, l) => Math.max(acc, l.congestion), 0);
+    const downCount = incident.filter((l) => l.status === 'down').length;
+    let rank = -1;
+    for (let r = 0; r < result.summary.ranks; r++) {
+      const device = Math.floor((r * totalChips) / Math.max(1, result.summary.ranks));
+      if (device === chip) {
+        rank = r;
+        break;
+      }
+    }
+    return (
+      <div className="pointer-events-none absolute bottom-9 right-4 z-20 w-[228px] rounded-2xl border border-white/[0.1] bg-[#080b0e]/94 p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,1)] backdrop-blur-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <span className="sc-mono-caps flex items-center gap-1.5 text-[8px] text-white/42">
+            <Cpu size={11} className="text-[#FF5C8D]" /> Chip Inspector
+          </span>
+          <span className="sc-mono rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[8px] text-white/42">
+            {hovered ? 'hover' : 'selected'}
+          </span>
+        </div>
+        <p className="sc-mono mt-2 text-[17px] font-bold leading-none text-white">
+          Chip <span className="text-[#FF5C8D]">#{chip}</span>
+        </p>
+        <p className="sc-mono mt-1 text-[9px] text-white/38">
+          {rank >= 0 ? `rank ${rank} · ` : ''}device {chip} of {topo.chips} on {topo.shortName}
+        </p>
+        <dl className="sc-mono mt-2.5 grid grid-cols-3 gap-1.5 border-t border-white/[0.06] pt-2 text-[9px]">
+          <div>
+            <dt className="text-white/32">LINKS</dt>
+            <dd className="mt-0.5 text-white/82">{incident.length}</dd>
+          </div>
+          <div>
+            <dt className="text-white/32">MAX UTIL</dt>
+            <dd className="mt-0.5 text-[#B4F558]">{(maxUtil * 100).toFixed(0)}%</dd>
+          </div>
+          <div>
+            <dt className="text-white/32">CONGEST</dt>
+            <dd className={`mt-0.5 ${maxCong > 0.55 ? 'text-[#FF8FB3]' : 'text-white/82'}`}>
+              {(maxCong * 100).toFixed(0)}%
+            </dd>
+          </div>
+        </dl>
+        {downCount > 0 ? (
+          <p className="sc-mono mt-2 rounded-lg border border-red-500/25 bg-red-500/10 px-2 py-1 text-[8.5px] text-red-300">
+            {downCount} link{downCount > 1 ? 's' : ''} down at this chip
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (link) {
+    return (
+      <div className="pointer-events-none absolute bottom-9 right-4 z-20 w-[236px] rounded-2xl border border-white/[0.1] bg-[#080b0e]/94 p-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,1)] backdrop-blur-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <span className="sc-mono-caps flex items-center gap-1.5 text-[8px] text-white/42">
+            <Link2 size={11} className="text-[#38BDF8]" /> Link Inspector
+          </span>
+          <span className={`sc-mono-caps rounded-full border px-1.5 py-0.5 text-[7.5px] ${STATUS_TONE[link.status]}`}>
+            {link.status}
+          </span>
+        </div>
+        <p className="sc-mono mt-2 text-[12px] font-semibold leading-tight text-white">
+          {link.src} <span className="text-white/35">→</span> {link.dst}
+        </p>
+        <p className="sc-mono mt-1 truncate text-[8.5px] text-white/36" title={link.id}>
+          {link.id} · {link.kind}
+        </p>
+        <dl className="sc-mono mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-white/[0.06] pt-2 text-[9px]">
+          <div className="flex justify-between">
+            <dt className="text-white/32">BW</dt>
+            <dd className="text-white/82">{link.bandwidthGBs.toFixed(0)} GB/s</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-white/32">LAT</dt>
+            <dd className="text-white/82">{link.latencyNs.toFixed(0)} ns</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-white/32">UTIL</dt>
+            <dd className="text-[#B4F558]">{(link.utilization * 100).toFixed(0)}%</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-white/32">CONG</dt>
+            <dd className={link.congestion > 0.55 ? 'text-[#FF8FB3]' : 'text-white/82'}>
+              {(link.congestion * 100).toFixed(0)}%
+            </dd>
+          </div>
+        </dl>
+        {link.fault ? (
+          <p className="sc-mono mt-2 rounded-lg border border-[#FF2E74]/25 bg-[#FF0F5B]/10 px-2 py-1 text-[8.5px] text-[#FF8FB3]">
+            {link.fault}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="pointer-events-none absolute bottom-9 right-4 z-20 hidden w-[212px] rounded-2xl border border-white/[0.07] bg-[#080b0e]/82 p-2.5 backdrop-blur-xl sm:block">
+      <p className="sc-mono text-[8.5px] leading-relaxed text-white/34">
+        Hover or click a chip / fabric link to inspect telemetry.
+      </p>
+    </div>
+  );
+}
 
 /**
  * Hosts the Studio's 3D fabric viewport. Attempts a real WebGLRenderer via
@@ -27,12 +158,21 @@ export function ClusterViewport({
   result,
   selectedChip = null,
   onSelectChip,
+  selectedLinkId = null,
+  onSelectLink,
   playbackTimeMs = 0,
 }: ClusterViewportProps) {
   const topology = result ? getTopology(result.topologyId) : null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const managerRef = useRef<SceneManager | null>(null);
+  const selectChipRef = useRef(onSelectChip);
+  const selectLinkRef = useRef(onSelectLink);
+  selectChipRef.current = onSelectChip;
+  selectLinkRef.current = onSelectLink;
+
   const [status, setStatus] = useState<ViewportStatus>('initializing');
+  const [hoverChip, setHoverChip] = useState<number | null>(null);
+  const [hoverLink, setHoverLink] = useState<string | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -45,6 +185,12 @@ export function ClusterViewport({
     try {
       manager = new SceneManager(host);
       managerRef.current = manager;
+      manager.setInspectCallbacks({
+        onHoverChip: (index) => setHoverChip(index),
+        onHoverLink: (linkId) => setHoverLink(linkId),
+        onSelectChip: (index) => selectChipRef.current?.(index),
+        onSelectLink: (linkId) => selectLinkRef.current?.(linkId),
+      });
       manager.start();
       setStatus('webgl');
     } catch {
@@ -59,10 +205,21 @@ export function ClusterViewport({
 
   // Push simulation + selection updates into the live WebGL scene.
   useEffect(() => {
-    if (!managerRef.current || !result) return;
-    managerRef.current.setSimulation(result, selectedChip);
-    managerRef.current.setPlaybackTime(playbackTimeMs);
-  }, [result, selectedChip, playbackTimeMs]);
+    const manager = managerRef.current;
+    if (!manager || !result) return;
+    manager.setSimulation(result, selectedChip);
+    manager.setPlaybackTime(playbackTimeMs);
+    manager.setSelectedLink(selectedLinkId);
+  }, [result, selectedChip, selectedLinkId, playbackTimeMs, status]);
+
+  const resolvedLink =
+    hoverLink !== null
+      ? (result?.links.find((l) => l.id === hoverLink) ?? null)
+      : selectedLinkId !== null
+        ? (result?.links.find((l) => l.id === selectedLinkId) ?? null)
+        : null;
+  const inspectorChip = hoverChip !== null ? hoverChip : resolvedLink ? null : selectedChip;
+  const inspectorHovered = hoverChip !== null || hoverLink !== null;
 
   return (
     <section
@@ -114,6 +271,10 @@ export function ClusterViewport({
             </p>
           </div>
         </div>
+      ) : null}
+
+      {result ? (
+        <InspectorCard result={result} chip={inspectorChip} link={resolvedLink} hovered={inspectorHovered} />
       ) : null}
 
       {status === 'webgl' ? (
