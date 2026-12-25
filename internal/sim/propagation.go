@@ -69,6 +69,7 @@ type Simulator struct {
 	Switches  *SwitchEngine
 	router    *collectives.DeviceRouter
 	Modifiers []func(*FlowRequest)
+	RNG       *SeededRNG
 
 	currentPlan *collectives.AlgoPlan
 	rounds      []RoundTiming
