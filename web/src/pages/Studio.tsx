@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
+import { AxisRibbon } from '../studio/AxisRibbon';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
 import { KpiStrip } from '../studio/KpiStrip';
 import { StudioRail } from '../studio/StudioRail';
+import { PRESETS } from '../offline';
 import { STUDIO_VIEW_LABELS } from '../studio/types';
 import { useStudioEngine } from '../studio/useStudioEngine';
 
@@ -16,6 +18,7 @@ import { useStudioEngine } from '../studio/useStudioEngine';
 export default function Studio() {
   const engine = useStudioEngine();
   const activeView = engine.view;
+  const activePreset = PRESETS.find((p) => p.id === engine.presetId) ?? PRESETS[0];
 
   return (
     <div className="studio-shell relative min-h-screen overflow-x-clip bg-[#050607] text-white">
@@ -62,6 +65,14 @@ export default function Studio() {
         <CommandBar engine={engine} />
 
         <KpiStrip result={engine.result} />
+
+        <AxisRibbon
+          axes={activePreset.mesh.axes}
+          disabledAxes={engine.disabledAxes}
+          onToggle={engine.toggleAxis}
+          onReset={engine.resetAxes}
+          result={engine.result}
+        />
 
         <ClusterViewport
           className="mt-3"
