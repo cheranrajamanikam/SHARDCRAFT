@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
 import { AxisRibbon } from '../studio/AxisRibbon';
+import { BandwidthChart } from '../studio/BandwidthChart';
 import { BeforeAfterBar } from '../studio/BeforeAfterBar';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
@@ -98,6 +99,8 @@ export default function Studio() {
             <BeforeAfterBar beforeAfter={engine.result.beforeAfter} />
           </aside>
         </div>
+
+        <BandwidthChart result={engine.result} className="mt-3" />
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
