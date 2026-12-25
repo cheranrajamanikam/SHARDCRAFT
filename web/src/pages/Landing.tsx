@@ -1,5 +1,6 @@
 import Hero from '../components/landing/Hero';
 import EcosystemStrip from '../components/landing/EcosystemStrip';
+import EngineFlow from '../components/landing/EngineFlow';
 import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
 import { ObsidianGrid } from '../components/motion/ObsidianGrid';
@@ -13,6 +14,7 @@ export default function Landing() {
         <Hero />
         <ManifestoBand />
         <EcosystemStrip />
+        <EngineFlow />
       </main>
     </div>
   );
