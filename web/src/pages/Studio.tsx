@@ -7,6 +7,7 @@ import { BeforeAfterBar } from '../studio/BeforeAfterBar';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
 import { GanttTimeline } from '../studio/GanttTimeline';
+import { HbmBar } from '../studio/HbmBar';
 import { KpiStrip } from '../studio/KpiStrip';
 import { MfuBreakdown } from '../studio/MfuBreakdown';
 import { ShardyEditor } from '../studio/ShardyEditor';
@@ -120,6 +121,7 @@ export default function Studio() {
           <ShardyEditor result={engine.result} />
           <div className="flex flex-col gap-3">
             <ShardyRounds shardy={engine.result.shardy} />
+            <HbmBar hbm={engine.result.hbm} />
           </div>
         </div>
 
