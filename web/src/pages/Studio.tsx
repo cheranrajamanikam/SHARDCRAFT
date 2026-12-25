@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
 import { CommandBar } from '../studio/CommandBar';
+import { KpiStrip } from '../studio/KpiStrip';
 import { StudioRail } from '../studio/StudioRail';
 import { STUDIO_VIEW_LABELS } from '../studio/types';
 import { useStudioEngine } from '../studio/useStudioEngine';
@@ -58,6 +59,8 @@ export default function Studio() {
 
       <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-4 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
         <CommandBar engine={engine} />
+
+        <KpiStrip result={engine.result} />
 
         <div className="studio-panel mt-3 p-8">
           <p className="sc-eyebrow text-[#B4F558]">3D Cluster &amp; Compiler Cockpit</p>
