@@ -39,6 +39,9 @@ type FlowTiming struct {
 	EndNs              float64     `json:"end_ns"`
 	TotalWaitNs        float64     `json:"total_wait_ns"`
 	TotalPropagationNs float64     `json:"total_propagation_ns"`
+	Round              int         `json:"round,omitempty"`
+	SrcRank            int         `json:"src_rank"`
+	DstRank            int         `json:"dst_rank"`
 	Hops               []HopTiming `json:"hops,omitempty"`
 }
 
@@ -257,7 +260,7 @@ func (e *LinkEngine) ReserveRound(reqs []FlowRequest) ([]FlowTiming, error) {
 		active = append(active, &flowProgress{
 			req:     req,
 			arrival: req.StartNs,
-			timing:  FlowTiming{FlowID: req.ID, StartNs: req.StartNs, EndNs: req.StartNs, Hops: make([]HopTiming, 0, len(req.Path))},
+			timing:  FlowTiming{FlowID: req.ID, StartNs: req.StartNs, EndNs: req.StartNs, Round: req.Round, SrcRank: req.SrcRank, DstRank: req.DstRank, Hops: make([]HopTiming, 0, len(req.Path))},
 		})
 	}
 	completed := map[string]FlowTiming{}
