@@ -5,6 +5,7 @@ import { AxisRibbon } from '../studio/AxisRibbon';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
 import { KpiStrip } from '../studio/KpiStrip';
+import { MfuGauge } from '../studio/MfuGauge';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
 import { STUDIO_VIEW_LABELS } from '../studio/types';
@@ -75,18 +76,24 @@ export default function Studio() {
           repropagating={engine.repropagating}
         />
 
-        <ClusterViewport
-          className="mt-3"
-          topologyLabel={`${engine.result.summary.topology} ? ${engine.result.summary.mesh}`}
-          result={engine.result}
-          selectedChip={engine.selectedChip}
-          onSelectChip={engine.selectChip}
-          selectedLinkId={engine.selectedLinkId}
-          onSelectLink={engine.selectLink}
-          playbackTimeMs={engine.playbackTimeMs}
-          cameraPreset={engine.cameraPreset}
-          onCameraPreset={engine.setCameraPreset}
-        />
+        <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1fr)_318px]">
+          <ClusterViewport
+            className="mt-3"
+            topologyLabel={`${engine.result.summary.topology} ? ${engine.result.summary.mesh}`}
+            result={engine.result}
+            selectedChip={engine.selectedChip}
+            onSelectChip={engine.selectChip}
+            selectedLinkId={engine.selectedLinkId}
+            onSelectLink={engine.selectLink}
+            playbackTimeMs={engine.playbackTimeMs}
+            cameraPreset={engine.cameraPreset}
+            onCameraPreset={engine.setCameraPreset}
+          />
+
+          <aside aria-label="MFU cockpit" className="flex flex-col gap-3">
+            <MfuGauge result={engine.result} />
+          </aside>
+        </div>
 
         <div className="studio-panel mt-3 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div>
