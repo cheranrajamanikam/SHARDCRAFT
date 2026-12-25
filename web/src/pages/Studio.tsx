@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DottedMatrixEmblem, ShardcraftMark } from '../components/brand/Logo';
 import { AxisRibbon } from '../studio/AxisRibbon';
 import { BandwidthChart } from '../studio/BandwidthChart';
+import { ChaosDrawer } from '../studio/ChaosDrawer';
 import { BeforeAfterBar } from '../studio/BeforeAfterBar';
 import { ClusterViewport } from '../studio/ClusterViewport';
 import { CommandBar } from '../studio/CommandBar';
@@ -29,6 +31,11 @@ export default function Studio() {
   const engine = useStudioEngine();
   const activeView = engine.view;
   const activePreset = PRESETS.find((p) => p.id === engine.presetId) ?? PRESETS[0];
+  const [chaosOpen, setChaosOpen] = useState(false);
+
+  useEffect(() => {
+    if (activeView === 'chaos') setChaosOpen(true);
+  }, [activeView]);
 
   return (
     <div className="studio-shell relative min-h-screen overflow-x-clip bg-[#050607] text-white">
@@ -150,6 +157,15 @@ export default function Studio() {
           </div>
         </div>
       </main>
+
+      <ChaosDrawer
+        engine={engine}
+        open={chaosOpen}
+        onOpenChange={(next) => {
+          setChaosOpen(next);
+          if (!next && activeView === 'chaos') engine.setView('mesh');
+        }}
+      />
     </div>
   );
 }
