@@ -704,6 +704,43 @@ h4,
   }
 }
 
+/* Scroll reveal + marquee compositor hints (60fps transform-only animation) */
+.sc-marquee-track {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .sc-engine-cube,
+  .sc-flow-dash,
+  .sc-flow-dash-fast {
+    animation: none !important;
+  }
+
+  [style*="float-slow"] {
+    animation: none !important;
+  }
+}
+
+/* Small-screen breakpoint polish for dense landing sections */
+@media (max-width: 480px) {
+  .sc-marquee-track > div {
+    gap: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .sc-marquee-track a {
+    width: 264px;
+    padding: 0.9rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

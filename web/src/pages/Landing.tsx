@@ -12,10 +12,12 @@ import HowItWorks from '../components/landing/HowItWorks';
 import ManifestoBand from '../components/landing/Manifesto';
 import { Navbar } from '../components/landing/Navbar';
 import { ObsidianGrid } from '../components/motion/ObsidianGrid';
+import { ScrollProgress, SectionReveal } from '../components/motion/ScrollReveal';
 
 export default function Landing() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#050507] text-white">
+      <ScrollProgress />
       <ObsidianGrid fixed />
       <Navbar />
       <main className="relative z-10">
@@ -25,11 +27,21 @@ export default function Landing() {
         <EngineFlow />
         <HowItWorks />
         <BentoHub />
-        <PresetMarquee />
-        <AuthorityCounter />
-        <PowerOfPrecision />
-        <CapabilitiesBento />
-        <FaqSection />
+        <SectionReveal>
+          <PresetMarquee />
+        </SectionReveal>
+        <SectionReveal>
+          <AuthorityCounter />
+        </SectionReveal>
+        <SectionReveal>
+          <PowerOfPrecision />
+        </SectionReveal>
+        <SectionReveal>
+          <CapabilitiesBento />
+        </SectionReveal>
+        <SectionReveal>
+          <FaqSection />
+        </SectionReveal>
       </main>
       <SiteFooter />
     </div>
