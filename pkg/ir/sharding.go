@@ -167,15 +167,14 @@ func (ts TensorSharding) Equal(other TensorSharding) bool {
 func (ts TensorSharding) FormatAttr() string {
 	dims := make([]string, len(ts.Dims))
 	for i, d := range ts.Dims {
-		if len(d.Axes) == 0 {
-			dims[i] = "{}"
-			continue
+		inner := "{}"
+		if len(d.Axes) > 0 {
+			parts := make([]string, len(d.Axes))
+			for j, a := range d.Axes {
+				parts[j] = fmt.Sprintf("%q", a.Name)
+			}
+			inner = "{" + strings.Join(parts, ", ") + "}"
 		}
-		parts := make([]string, len(d.Axes))
-		for j, a := range d.Axes {
-			parts[j] = fmt.Sprintf("%q", a.Name)
-		}
-		inner := "{" + strings.Join(parts, ", ") + "}"
 		if d.Closed {
 			inner += " closed"
 		}
