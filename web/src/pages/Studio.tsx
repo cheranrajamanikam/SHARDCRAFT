@@ -11,6 +11,7 @@ import { CommandBar } from '../studio/CommandBar';
 import { GanttTimeline } from '../studio/GanttTimeline';
 import { HbmBar } from '../studio/HbmBar';
 import { KpiStrip } from '../studio/KpiStrip';
+import { LiveStatusBadge, ModeIndicator } from '../studio/LiveStatusBadge';
 import { MfuBreakdown } from '../studio/MfuBreakdown';
 import { ShardyEditor } from '../studio/ShardyEditor';
 import { ShardyRounds } from '../studio/ShardyRounds';
@@ -70,18 +71,23 @@ export default function Studio() {
             Studio
           </span>
         </Link>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11.5px] font-medium text-white/55 transition-colors hover:border-white/20 hover:text-white"
-        >
-          <ArrowLeft size={12} />
-          Landing
-        </Link>
+        <div className="flex items-center gap-2">
+          <LiveStatusBadge engine={engine} />
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11.5px] font-medium text-white/55 transition-colors hover:border-white/20 hover:text-white"
+          >
+            <ArrowLeft size={12} />
+            Landing
+          </Link>
+        </div>
       </header>
 
       <StudioRail active={activeView} onChange={engine.setView} />
 
       <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-4 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
+        <ModeIndicator engine={engine} />
+
         <CommandBar engine={engine} onOpenScorecard={() => setScorecardOpen(true)} />
 
         <KpiStrip result={engine.result} />
@@ -98,7 +104,7 @@ export default function Studio() {
         <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1fr)_318px]">
           <ClusterViewport
             className="mt-3"
-            topologyLabel={`${engine.result.summary.topology} ? ${engine.result.summary.mesh}`}
+            topologyLabel={`${engine.result.summary.topology} &middot; ${engine.result.summary.mesh}`}
             result={engine.result}
             selectedChip={engine.selectedChip}
             onSelectChip={engine.selectChip}
