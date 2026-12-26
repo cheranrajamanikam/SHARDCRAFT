@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { AlertTriangle, MemoryStick, ShieldCheck } from 'lucide-react';
 import type { HbmBreakdown } from '../types';
+import { LegendMarker } from './LegendMarker';
+import type { LegendShape } from './LegendMarker';
 
 export interface HbmBarProps {
   hbm: HbmBreakdown;
@@ -11,13 +13,33 @@ interface SegmentDef {
   id: 'weights' | 'activations' | 'kv' | 'optimizer';
   label: string;
   color: string;
+  shape: LegendShape;
+  pattern: string;
 }
 
 const SEGMENTS: SegmentDef[] = [
-  { id: 'weights', label: 'Weights', color: '#B4F558' },
-  { id: 'activations', label: 'Activations', color: '#38BDF8' },
-  { id: 'kv', label: 'KV-Cache', color: '#A855F7' },
-  { id: 'optimizer', label: 'Optimizer', color: '#F59E0B' },
+  { id: 'weights', label: 'Weights', color: '#B4F558', shape: 'square', pattern: 'none' },
+  {
+    id: 'activations',
+    label: 'Activations',
+    color: '#38BDF8',
+    shape: 'circle',
+    pattern: 'repeating-linear-gradient(135deg, rgba(5,6,7,0.34) 0 2px, transparent 2px 6px)',
+  },
+  {
+    id: 'kv',
+    label: 'KV-Cache',
+    color: '#A855F7',
+    shape: 'diamond',
+    pattern: 'repeating-linear-gradient(45deg, rgba(5,6,7,0.36) 0 2px, transparent 2px 7px)',
+  },
+  {
+    id: 'optimizer',
+    label: 'Optimizer',
+    color: '#F59E0B',
+    shape: 'triangle',
+    pattern: 'repeating-linear-gradient(0deg, rgba(5,6,7,0.38) 0 1.5px, transparent 1.5px 4.5px)',
+  },
 ];
 
 /**
@@ -143,6 +165,7 @@ export function HbmBar({ hbm, className = '' }: HbmBarProps) {
                   style={{
                     width: `${widthPct}%`,
                     background: `linear-gradient(180deg, ${seg.color}, ${seg.color}cc)`,
+                    backgroundImage: seg.pattern === 'none' ? undefined : seg.pattern,
                     boxShadow: 'inset -1px 0 0 rgba(5,6,7,0.65)',
                   }}
                   title={`${seg.label}: ${value.toFixed(2)} GB`}
@@ -187,7 +210,7 @@ export function HbmBar({ hbm, className = '' }: HbmBarProps) {
               className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.05] bg-white/[0.022] px-2 py-1.5"
             >
               <span className="sc-mono flex items-center gap-1.5 text-[9px] text-white/58">
-                <span className="size-2 rounded-[2px]" style={{ backgroundColor: seg.color }} />
+                <LegendMarker shape={seg.shape} color={seg.color} size={10} />
                 {seg.label}
               </span>
               <span className="sc-mono text-[9px] tabular-nums text-white/82">

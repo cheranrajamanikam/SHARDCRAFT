@@ -2,6 +2,7 @@ import { useId, useMemo } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity } from 'lucide-react';
 import type { SimulationResult } from '../types';
+import { LegendMarker } from './LegendMarker';
 
 export interface BandwidthChartProps {
   result: SimulationResult;
@@ -186,10 +187,10 @@ export function BandwidthChart({ result, className = '' }: BandwidthChartProps) 
 
       <div className="sc-mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2 text-[8.5px] text-white/42">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full bg-[#B4F558]" /> Aggregate bandwidth (GB/s)
+          <LegendMarker shape="circle" color="#B4F558" size={10} /> Aggregate bandwidth (GB/s)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full border-t border-dashed border-[#38BDF8]" /> Peak link utilization (%)
+          <LegendMarker shape="diamond" color="#38BDF8" size={10} /> Peak link utilization (%)
         </span>
         <span className="ml-auto text-white/26">{data.length} samples · step {result.summary.stepMs.toFixed(2)} ms</span>
       </div>

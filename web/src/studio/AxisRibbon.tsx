@@ -1,5 +1,7 @@
 import { Layers, RefreshCw, RotateCcw, Sparkles } from 'lucide-react';
 import type { MeshAxis, SimulationResult } from '../types';
+import { LegendMarker } from './LegendMarker';
+import type { LegendShape } from './LegendMarker';
 
 export interface AxisRibbonProps {
   axes: MeshAxis[];
@@ -8,6 +10,19 @@ export interface AxisRibbonProps {
   onReset: () => void;
   result: SimulationResult;
   repropagating?: boolean;
+}
+
+const AXIS_SHAPES: Record<string, LegendShape> = {
+  data: 'square',
+  tensor: 'circle',
+  expert: 'diamond',
+  pipeline: 'triangle',
+  context: 'stripe',
+  sequence: 'ring',
+};
+
+function shapeFor(name: string): LegendShape {
+  return AXIS_SHAPES[name.toLowerCase()] ?? 'ring';
 }
 
 const AXIS_ACCENTS: Record<string, { color: string; soft: string }> = {
@@ -90,10 +105,10 @@ export function AxisRibbon({ axes, disabledAxes, onToggle, onReset, result, repr
                     }
               }
             >
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full"
-                style={{ backgroundColor: disabled ? 'rgba(255,255,255,0.2)' : accent.color }}
+              <LegendMarker
+                shape={shapeFor(axis.name)}
+                color={disabled ? 'rgba(255,255,255,0.2)' : accent.color}
+                size={10}
               />
               <span style={disabled ? undefined : { color: accent.color }}>[{axis.name}]</span>
               <span className="text-[9px] text-white/38">×{axis.size}</span>

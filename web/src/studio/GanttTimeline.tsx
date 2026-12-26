@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GanttChartSquare, Maximize2, Minus, Pause, Play, Plus } from 'lucide-react';
 import type { GanttStream, SimulationResult } from '../types';
+import { LegendMarker } from './LegendMarker';
+import type { LegendShape } from './LegendMarker';
 
 export interface GanttTimelineProps {
   result: SimulationResult;
@@ -35,11 +37,11 @@ const STREAM_STROKE: Record<GanttStream, string> = {
   bubble: 'rgba(245, 158, 11, 0.72)',
 };
 
-const STREAM_LEGEND: { id: GanttStream; label: string; color: string }[] = [
-  { id: 'compute', label: 'Compute', color: '#34D399' },
-  { id: 'collective', label: 'Collective', color: '#38BDF8' },
-  { id: 'exposed', label: 'Exposed comm', color: '#FF2E74' },
-  { id: 'bubble', label: 'Bubble / stall', color: '#F59E0B' },
+const STREAM_LEGEND: { id: GanttStream; label: string; color: string; shape: LegendShape }[] = [
+  { id: 'compute', label: 'Compute', color: '#34D399', shape: 'circle' },
+  { id: 'collective', label: 'Collective', color: '#38BDF8', shape: 'diamond' },
+  { id: 'exposed', label: 'Exposed comm', color: '#FF2E74', shape: 'stripe' },
+  { id: 'bubble', label: 'Bubble / stall', color: '#F59E0B', shape: 'triangle' },
 ];
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -611,7 +613,7 @@ export function GanttTimeline({
       <div className="sc-mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2 text-[8.5px] text-white/42">
         {STREAM_LEGEND.map((item) => (
           <span key={item.id} className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-[2px]" style={{ backgroundColor: item.color }} />
+            <LegendMarker shape={item.shape} color={item.color} size={10} />
             {item.label}
           </span>
         ))}

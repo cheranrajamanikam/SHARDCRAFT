@@ -785,21 +785,20 @@ h4,
   backdrop-filter: blur(18px);
 }
 
-.studio-focus:focus-visible,
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: none;
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #B4F558;
+  outline-offset: 2px;
 }
 
+.studio-focus:focus-visible,
 .studio-shell button:focus-visible,
 .studio-shell a:focus-visible,
 .studio-shell input:focus-visible,
 .studio-shell select:focus-visible,
 .studio-shell textarea:focus-visible {
-  box-shadow: 0 0 0 2px #060809, 0 0 0 4px rgba(255, 46, 116, 0.72);
+  outline: 2px solid #FF2E74;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #060809, 0 0 0 5px rgba(255, 46, 116, 0.4);
 }
 
 @keyframes studio-smoke-drift-a {

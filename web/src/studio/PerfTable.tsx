@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ListFilter, Search, Table2, X } from 'lucide-react';
 import type { CollectiveKind, CollectiveOp, CollectiveStatus, SimulationResult } from '../types';
+import { LegendMarker } from './LegendMarker';
+import type { LegendShape } from './LegendMarker';
 
 export interface PerfTableProps {
   result: SimulationResult;
@@ -11,6 +13,18 @@ export const STATUS_TONE: Record<CollectiveStatus, string> = {
   optimal: 'border-[#B4F558]/25 bg-[#0F291E]/60 text-[#B4F558]',
   bottleneck: 'border-[#F59E0B]/28 bg-[#F59E0B]/10 text-[#FCD34D]',
   congested: 'border-[#FF2E74]/30 bg-[#FF0F5B]/12 text-[#FF8FB3]',
+};
+
+export const STATUS_SHAPE: Record<CollectiveStatus, LegendShape> = {
+  optimal: 'circle',
+  bottleneck: 'triangle',
+  congested: 'diamond',
+};
+
+export const STATUS_COLOR: Record<CollectiveStatus, string> = {
+  optimal: '#B4F558',
+  bottleneck: '#FCD34D',
+  congested: '#FF8FB3',
 };
 
 export function formatBytes(bytes: number): string {
@@ -265,9 +279,12 @@ export function PerfTable({ result, className = '' }: PerfTableProps) {
                   <div className="flex items-center gap-2">
                     {op.criticalPath ? (
                       <span
-                        className="size-1.5 shrink-0 rounded-full bg-[#FF2E74] shadow-[0_0_8px_rgba(255,46,116,0.9)]"
+                        className="grid size-2.5 shrink-0 place-items-center"
                         title="Critical path"
-                      />
+                        aria-label="Critical path"
+                      >
+                        <LegendMarker shape="ring" color="#FF2E74" size={10} />
+                      </span>
                     ) : (
                       <span className="size-1.5 shrink-0 rounded-full bg-white/12" />
                     )}
@@ -336,10 +353,11 @@ export function PerfTable({ result, className = '' }: PerfTableProps) {
                 <td className="px-3 py-2.5 text-right">
                   <span
                     className={[
-                      'sc-mono-caps inline-flex rounded-full border px-2 py-0.5 text-[7.5px] font-semibold',
+                      'sc-mono-caps inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[7.5px] font-semibold',
                       STATUS_TONE[op.status],
                     ].join(' ')}
                   >
+                    <LegendMarker shape={STATUS_SHAPE[op.status]} color={STATUS_COLOR[op.status]} size={8} />
                     {op.status}
                   </span>
                 </td>
@@ -369,12 +387,21 @@ export function PerfTable({ result, className = '' }: PerfTableProps) {
 
       <div className="sc-mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2 text-[8.5px] text-white/36">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-[#FF2E74]" /> critical path
+          <LegendMarker shape="ring" color="#FF2E74" size={9} /> critical path
         </span>
-        <span>
-          {visibleRows.filter((r) => r.status === 'optimal').length} optimal ·{' '}
-          <span className="text-[#FCD34D]">{visibleRows.filter((r) => r.status === 'bottleneck').length} bottleneck</span> ·{' '}
-          <span className="text-[#FF8FB3]">{visibleRows.filter((r) => r.status === 'congested').length} congested</span>
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="inline-flex items-center gap-1 text-[#B4F558]">
+            <LegendMarker shape={STATUS_SHAPE.optimal} color={STATUS_COLOR.optimal} size={8} />
+            {visibleRows.filter((r) => r.status === 'optimal').length} optimal
+          </span>
+          <span className="inline-flex items-center gap-1 text-[#FCD34D]">
+            <LegendMarker shape={STATUS_SHAPE.bottleneck} color={STATUS_COLOR.bottleneck} size={8} />
+            {visibleRows.filter((r) => r.status === 'bottleneck').length} bottleneck
+          </span>
+          <span className="inline-flex items-center gap-1 text-[#FF8FB3]">
+            <LegendMarker shape={STATUS_SHAPE.congested} color={STATUS_COLOR.congested} size={8} />
+            {visibleRows.filter((r) => r.status === 'congested').length} congested
+          </span>
         </span>
         <span className="ml-auto text-white/26">
           total collective time {visibleRows.reduce((sum, r) => sum + r.durationMs, 0).toFixed(2)} ms

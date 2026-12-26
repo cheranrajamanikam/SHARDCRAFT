@@ -17,10 +17,16 @@ import { ScrollProgress, SectionReveal } from '../components/motion/ScrollReveal
 export default function Landing() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#050507] text-white">
+      <a
+        href="#landing-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#FF0F5B] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to landing content
+      </a>
       <ScrollProgress />
       <ObsidianGrid fixed />
       <Navbar />
-      <main className="relative z-10">
+      <main id="landing-main" className="relative z-10">
         <Hero />
         <ManifestoBand />
         <EcosystemStrip />

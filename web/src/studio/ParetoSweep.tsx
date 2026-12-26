@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, GitCompareArrows, RefreshCw, Trophy } from 'lucide-react';
 import type { ParetoRun } from '../types';
+import { LegendMarker } from './LegendMarker';
 
 export interface ParetoSweepProps {
   runs: ParetoRun[];
@@ -271,10 +272,10 @@ export function ParetoSweep({
 
       <div className="sc-mono mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2 text-[8.5px] text-white/38">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-[#FF2E74]" /> active algorithm
+          <LegendMarker shape="stripe" color="#FF2E74" size={10} /> active algorithm
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-[#B4F558]" /> Pareto optimal
+          <LegendMarker shape="diamond" color="#B4F558" size={10} /> Pareto optimal
         </span>
         <span className="ml-auto hidden text-white/26 sm:inline">click a point or row to apply algorithm</span>
       </div>
