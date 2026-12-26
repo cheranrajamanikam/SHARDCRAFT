@@ -3,6 +3,7 @@ package sim
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 
 	"github.com/cheranrajamanikam/shardcraft/internal/topology"
@@ -95,7 +96,11 @@ func addLoad(segs []loadSegment, start, end float64, k int) []loadSegment {
 	if end <= start+1e-12 || k <= 0 {
 		return segs
 	}
-	bounds := []float64{start, end}
+	if len(segs) == 0 && end-start > 1e-9 {
+		return []loadSegment{{start: start, end: end, active: k}}
+	}
+	bounds := make([]float64, 0, 2+2*len(segs))
+	bounds = append(bounds, start, end)
 	for _, s := range segs {
 		if s.start > start+1e-9 && s.start < end-1e-9 {
 			bounds = append(bounds, s.start)
@@ -105,7 +110,7 @@ func addLoad(segs []loadSegment, start, end float64, k int) []loadSegment {
 		}
 	}
 	sort.Float64s(bounds)
-	uniq := make([]float64, 0, len(bounds))
+	uniq := bounds[:0]
 	for _, b := range bounds {
 		if len(uniq) == 0 || b > uniq[len(uniq)-1]+1e-9 {
 			uniq = append(uniq, b)
@@ -238,71 +243,112 @@ func (e *LinkEngine) Reserve(req FlowRequest) (FlowTiming, error) {
 // link. Flows arriving concurrently on the same link split its capacity
 // equally; overlapping later flows reduce each other's instantaneous share.
 func (e *LinkEngine) ReserveRound(reqs []FlowRequest) ([]FlowTiming, error) {
-	order := append([]FlowRequest(nil), reqs...)
-	sort.SliceStable(order, func(i, j int) bool {
-		if order[i].StartNs != order[j].StartNs {
-			return order[i].StartNs < order[j].StartNs
-		}
-		if order[i].ID != order[j].ID {
-			return order[i].ID < order[j].ID
-		}
-		return order[i].DstDevice < order[j].DstDevice
-	})
-	active := make([]*flowProgress, 0, len(order))
+	n := len(reqs)
+	if n == 0 {
+		return []FlowTiming{}, nil
+	}
+	// Sort request indices instead of copying FlowRequest values, then reuse
+	// this backing array as the active-flow index set.
+	order := make([]int, n)
 	for i := range order {
-		req := order[i]
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int {
+		ra, rb := reqs[a], reqs[b]
+		if ra.StartNs != rb.StartNs {
+			if ra.StartNs < rb.StartNs {
+				return -1
+			}
+			return 1
+		}
+		if ra.ID != rb.ID {
+			if ra.ID < rb.ID {
+				return -1
+			}
+			return 1
+		}
+		if ra.DstDevice < rb.DstDevice {
+			return -1
+		}
+		if ra.DstDevice > rb.DstDevice {
+			return 1
+		}
+		return 0
+	})
+	progress := make([]flowProgress, n)
+	active := order
+	for sortedIdx, origIdx := range order {
+		req := reqs[origIdx]
 		if req.Bytes < 0 || math.IsNaN(req.Bytes) || math.IsInf(req.Bytes, 0) {
 			return nil, fmt.Errorf("flow %s has invalid bytes %v", req.ID, req.Bytes)
 		}
 		if req.StartNs < 0 || math.IsNaN(req.StartNs) || math.IsInf(req.StartNs, 0) {
 			return nil, fmt.Errorf("flow %s has invalid start %v", req.ID, req.StartNs)
 		}
-		active = append(active, &flowProgress{
+		progress[sortedIdx] = flowProgress{
 			req:     req,
 			arrival: req.StartNs,
-			timing:  FlowTiming{FlowID: req.ID, StartNs: req.StartNs, EndNs: req.StartNs, Round: req.Round, SrcRank: req.SrcRank, DstRank: req.DstRank, Hops: make([]HopTiming, 0, len(req.Path))},
-		})
+			timing: FlowTiming{
+				FlowID: req.ID, StartNs: req.StartNs, EndNs: req.StartNs,
+				Round: req.Round, SrcRank: req.SrcRank, DstRank: req.DstRank,
+				Hops: make([]HopTiming, 0, len(req.Path)),
+			},
+		}
+		active[sortedIdx] = sortedIdx
 	}
-	completed := map[string]FlowTiming{}
+	frontier := make([]int, 0, n)
+	next := make([]int, 0, n)
 	for len(active) > 0 {
-		minArrival := active[0].arrival
-		for _, p := range active {
-			if p.arrival < minArrival {
-				minArrival = p.arrival
+		minArrival := progress[active[0]].arrival
+		for _, idx := range active[1:] {
+			if a := progress[idx].arrival; a < minArrival {
+				minArrival = a
 			}
 		}
 		// Gather all flows arriving at the current frontier.
-		frontier := make([]*flowProgress, 0, len(active))
-		rest := make([]*flowProgress, 0, len(active))
-		for _, p := range active {
-			if math.Abs(p.arrival-minArrival) <= 1e-6 {
-				frontier = append(frontier, p)
+		frontier = frontier[:0]
+		next = next[:0]
+		for _, idx := range active {
+			if math.Abs(progress[idx].arrival-minArrival) <= 1e-6 {
+				frontier = append(frontier, idx)
 			} else {
-				rest = append(rest, p)
+				next = append(next, idx)
 			}
 		}
-		sort.SliceStable(frontier, func(i, j int) bool {
+		slices.SortStableFunc(frontier, func(a, b int) int {
+			pa, pb := &progress[a], &progress[b]
 			li, lj := "", ""
-			if frontier[i].hopIdx < len(frontier[i].req.Path) {
-				li = frontier[i].req.Path[frontier[i].hopIdx]
+			if pa.hopIdx < len(pa.req.Path) {
+				li = pa.req.Path[pa.hopIdx]
 			}
-			if frontier[j].hopIdx < len(frontier[j].req.Path) {
-				lj = frontier[j].req.Path[frontier[j].hopIdx]
+			if pb.hopIdx < len(pb.req.Path) {
+				lj = pb.req.Path[pb.hopIdx]
 			}
 			if li != lj {
-				return li < lj
+				if li < lj {
+					return -1
+				}
+				return 1
 			}
-			return frontier[i].req.ID < frontier[j].req.ID
+			if pa.req.ID < pb.req.ID {
+				return -1
+			}
+			if pa.req.ID > pb.req.ID {
+				return 1
+			}
+			return 0
 		})
 		// Group by link ID for fair-share allocation.
 		for i := 0; i < len(frontier); {
 			j := i + 1
-			lid := frontier[i].req.Path[frontier[i].hopIdx]
-			for j < len(frontier) && frontier[j].req.Path[frontier[j].hopIdx] == lid {
+			lid := progress[frontier[i]].req.Path[progress[frontier[i]].hopIdx]
+			for j < len(frontier) {
+				pj := &progress[frontier[j]]
+				if pj.req.Path[pj.hopIdx] != lid {
+					break
+				}
 				j++
 			}
-			group := frontier[i:j]
-			i = j
 			l := e.links[lid]
 			if l == nil {
 				return nil, fmt.Errorf("unknown link %q", lid)
@@ -315,11 +361,11 @@ func (e *LinkEngine) ReserveRound(reqs []FlowRequest) ([]FlowTiming, error) {
 				return nil, fmt.Errorf("link %q has non-positive effective bandwidth", lid)
 			}
 			existing := activeAt(l.segments, minArrival)
-			k := len(group)
+			k := j - i
 			share := bw / float64(existing+k)
 			bytes := 0.0
-			for _, p := range group {
-				bytes += p.req.Bytes
+			for g := i; g < j; g++ {
+				bytes += progress[frontier[g]].req.Bytes
 			}
 			duration := 0.0
 			if bytes > 0 {
@@ -340,7 +386,9 @@ func (e *LinkEngine) ReserveRound(reqs []FlowRequest) ([]FlowTiming, error) {
 			if existing+k > l.peakActive {
 				l.peakActive = existing + k
 			}
-			for _, p := range group {
+			for g := i; g < j; g++ {
+				idx := frontier[g]
+				p := &progress[idx]
 				p.timing.Hops = append(p.timing.Hops, HopTiming{
 					LinkID: lid, StartNs: start, EndNs: end,
 					ShareGBs: share, WaitNs: wait, PropagationNs: l.latencyNs,
@@ -351,17 +399,17 @@ func (e *LinkEngine) ReserveRound(reqs []FlowRequest) ([]FlowTiming, error) {
 				p.arrival = end + l.latencyNs
 				if p.hopIdx >= len(p.req.Path) {
 					p.timing.EndNs = end
-					completed[p.req.ID] = p.timing
 				} else {
-					rest = append(rest, p)
+					next = append(next, idx)
 				}
 			}
+			i = j
 		}
-		active = rest
+		active, next = next, active[:0]
 	}
-	out := make([]FlowTiming, 0, len(reqs))
-	for _, req := range order {
-		out = append(out, completed[req.ID])
+	out := make([]FlowTiming, n)
+	for i := range progress {
+		out[i] = progress[i].timing
 	}
 	return out, nil
 }

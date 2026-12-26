@@ -4,7 +4,6 @@
 package sim
 
 import (
-	"container/heap"
 	"fmt"
 	"math"
 )
@@ -34,15 +33,12 @@ type Event struct {
 // EventHandler reacts to an event and may schedule further events.
 type EventHandler func(ev Event) error
 
-type eventItem struct {
-	ev Event
-}
+// eventHeap is a typed binary min-heap ordered by timestamp, priority, and
+// insertion ID. Keeping it concrete avoids interface boxing and container/heap
+// dispatch on the simulator's hottest scheduling path.
+type eventHeap []Event
 
-type eventHeap []eventItem
-
-func (h eventHeap) Len() int { return len(h) }
-func (h eventHeap) Less(i, j int) bool {
-	a, b := h[i].ev, h[j].ev
+func eventLess(a, b Event) bool {
 	if a.TimeNs != b.TimeNs {
 		return a.TimeNs < b.TimeNs
 	}
@@ -51,14 +47,51 @@ func (h eventHeap) Less(i, j int) bool {
 	}
 	return a.ID < b.ID
 }
-func (h eventHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
-func (h *eventHeap) Push(x any)   { *h = append(*h, x.(eventItem)) }
-func (h *eventHeap) Pop() any {
-	old := *h
-	n := len(old)
-	item := old[n-1]
-	*h = old[:n-1]
-	return item
+
+func (h *eventHeap) push(ev Event) {
+	s := append(*h, ev)
+	*h = s
+	i := len(s) - 1
+	for i > 0 {
+		parent := (i - 1) / 2
+		if !eventLess(s[i], s[parent]) {
+			break
+		}
+		s[i], s[parent] = s[parent], s[i]
+		i = parent
+	}
+}
+
+func (h *eventHeap) pop() Event {
+	s := *h
+	top := s[0]
+	n := len(s) - 1
+	if n == 0 {
+		s[0] = Event{}
+		*h = s[:0]
+		return top
+	}
+	s[0] = s[n]
+	s[n] = Event{}
+	s = s[:n]
+	*h = s
+	i := 0
+	for {
+		left := 2*i + 1
+		if left >= n {
+			break
+		}
+		smallest := left
+		if right := left + 1; right < n && eventLess(s[right], s[left]) {
+			smallest = right
+		}
+		if !eventLess(s[smallest], s[i]) {
+			break
+		}
+		s[i], s[smallest] = s[smallest], s[i]
+		i = smallest
+	}
+	return top
 }
 
 // Clock is a deterministic priority-queue discrete-event loop. Ties are
@@ -73,9 +106,10 @@ type Clock struct {
 
 // NewClock creates an empty simulation clock at time zero.
 func NewClock() *Clock {
-	c := &Clock{handlers: map[EventKind][]EventHandler{}}
-	heap.Init(&c.queue)
-	return c
+	return &Clock{
+		queue:    make(eventHeap, 0, 64),
+		handlers: map[EventKind][]EventHandler{},
+	}
 }
 
 // On registers a handler for kind. Handlers run in registration order.
@@ -99,12 +133,12 @@ func (c *Clock) Schedule(atNs float64, priority int, kind EventKind, label strin
 	}
 	c.seq++
 	ev := Event{ID: c.seq, TimeNs: atNs, Priority: priority, Kind: kind, Label: label, Data: data}
-	heap.Push(&c.queue, eventItem{ev: ev})
+	c.queue.push(ev)
 	return ev.ID, nil
 }
 
 // Pending returns the number of queued events.
-func (c *Clock) Pending() int { return c.queue.Len() }
+func (c *Clock) Pending() int { return len(c.queue) }
 
 // Run drains the event queue in deterministic order, invoking registered
 // handlers. maxEvents <= 0 runs until the queue empties (capped at 1e6).
@@ -113,9 +147,8 @@ func (c *Clock) Run(maxEvents int) (int, error) {
 		maxEvents = 1_000_000
 	}
 	processed := 0
-	for c.queue.Len() > 0 && processed < maxEvents {
-		item := heap.Pop(&c.queue).(eventItem)
-		ev := item.ev
+	for len(c.queue) > 0 && processed < maxEvents {
+		ev := c.queue.pop()
 		if ev.TimeNs+1e-6 < c.NowNs {
 			return processed, fmt.Errorf("out-of-order event %d at %v (now %v)", ev.ID, ev.TimeNs, c.NowNs)
 		}
@@ -130,8 +163,8 @@ func (c *Clock) Run(maxEvents int) (int, error) {
 			}
 		}
 	}
-	if c.queue.Len() > 0 {
-		return processed, fmt.Errorf("event limit %d reached with %d events pending", maxEvents, c.queue.Len())
+	if len(c.queue) > 0 {
+		return processed, fmt.Errorf("event limit %d reached with %d events pending", maxEvents, len(c.queue))
 	}
 	return processed, nil
 }
@@ -140,8 +173,8 @@ func (c *Clock) Run(maxEvents int) (int, error) {
 func (c *Clock) Reset() {
 	c.NowNs = 0
 	c.seq = 0
-	c.queue = nil
+	clear(c.queue)
+	c.queue = c.queue[:0]
 	c.handlers = map[EventKind][]EventHandler{}
 	c.Processed = 0
-	heap.Init(&c.queue)
 }
