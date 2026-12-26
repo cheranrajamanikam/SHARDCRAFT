@@ -14,16 +14,25 @@ function ScrollToTop() {
   return null;
 }
 
+function AppRoutes() {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="sc-route-enter">
+      <Routes location={location}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/studio" element={<Studio />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <MotionProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/studio" element={<Studio />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AppRoutes />
       </BrowserRouter>
     </MotionProvider>
   );

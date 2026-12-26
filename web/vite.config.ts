@@ -26,5 +26,42 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
+    chunkSizeWarningLimit: 750,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const p = id.replace(/\\/g, '/');
+          if (!p.includes('node_modules/')) return undefined;
+          if (p.includes('/node_modules/three/')) return 'three-vendor';
+          if (
+            p.includes('/node_modules/framer-motion/') ||
+            p.includes('/node_modules/motion-dom/') ||
+            p.includes('/node_modules/motion-utils/')
+          ) {
+            return 'motion-vendor';
+          }
+          if (
+            p.includes('/node_modules/recharts/') ||
+            p.includes('/node_modules/d3-') ||
+            p.includes('/node_modules/victory-vendor/') ||
+            p.includes('/node_modules/react-smooth/') ||
+            p.includes('/node_modules/decimal.js-light/')
+          ) {
+            return 'charts-vendor';
+          }
+          if (
+            p.includes('/node_modules/react/') ||
+            p.includes('/node_modules/react-dom/') ||
+            p.includes('/node_modules/react-is/') ||
+            p.includes('/node_modules/react-router') ||
+            p.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (p.includes('/node_modules/lucide-react/')) return 'icons-vendor';
+          return undefined;
+        },
+      },
+    },
   },
 });
