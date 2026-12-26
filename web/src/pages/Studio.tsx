@@ -23,7 +23,9 @@ import { PerfTable } from '../studio/PerfTable';
 import { StudioRail } from '../studio/StudioRail';
 import { PRESETS } from '../offline';
 import { STUDIO_VIEW_LABELS } from '../studio/types';
+import type { StudioView } from '../studio/types';
 import { useStudioEngine } from '../studio/useStudioEngine';
+import { SHORTCUT_HINTS, useStudioShortcuts } from '../studio/useStudioShortcuts';
 
 /**
  * SHARDCRAFT Studio shell. A matte obsidian cockpit with a subtle
@@ -40,6 +42,28 @@ export default function Studio() {
   useEffect(() => {
     if (activeView === 'chaos') setChaosOpen(true);
   }, [activeView]);
+
+  const selectView = (next: StudioView) => {
+    engine.setView(next);
+    setChaosOpen(next === 'chaos');
+  };
+
+  const toggleChaos = () => {
+    if (chaosOpen) {
+      setChaosOpen(false);
+      if (engine.view === 'chaos') engine.setView('mesh');
+    } else {
+      setChaosOpen(true);
+    }
+  };
+
+  useStudioShortcuts({
+    disabled: scorecardOpen,
+    onTogglePlay: engine.togglePlaying,
+    onSelectView: selectView,
+    onResetCamera: () => engine.setCameraPreset('reset'),
+    onToggleChaos: toggleChaos,
+  });
 
   return (
     <div className="studio-shell relative min-h-screen overflow-x-clip bg-[#050607] text-white">
@@ -83,7 +107,7 @@ export default function Studio() {
         </div>
       </header>
 
-      <StudioRail active={activeView} onChange={engine.setView} />
+      <StudioRail active={activeView} onChange={selectView} />
 
       <main id="studio-main" className="relative z-10 mx-auto max-w-[1680px] px-4 pb-24 pt-4 sm:px-6 md:pb-8 md:pl-[78px] md:pr-5">
         <ModeIndicator engine={engine} />
@@ -168,6 +192,26 @@ export default function Studio() {
               {engine.result.summary.mesh} on {engine.result.summary.topology} &middot; {engine.result.summary.ranks} active ranks &middot;{' '}
               {engine.result.collectives.length} collectives scheduled &mdash; {STUDIO_VIEW_LABELS[activeView]} layers mount here.
             </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Keyboard shortcuts">
+            {SHORTCUT_HINTS.map((hint) => (
+              <span
+                key={hint.label}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2 py-1.5"
+              >
+                <span className="flex items-center gap-0.5">
+                  {hint.keys.map((key) => (
+                    <kbd
+                      key={key}
+                      className="sc-mono rounded-md border border-white/[0.12] bg-white/[0.055] px-1.5 py-0.5 text-[8px] text-white/62"
+                    >
+                      {key}
+                    </kbd>
+                  ))}
+                </span>
+                <span className="sc-mono text-[8.5px] text-white/40">{hint.label}</span>
+              </span>
+            ))}
           </div>
         </div>
       </main>
