@@ -154,7 +154,7 @@ export function resolveAlgorithm(
         ? 'hierarchical-alltoall'
         : 'pairwise-alltoall';
     case 'CollectivePermute':
-      return topo.kind === 'torus3d' ? 'pat' : 'ring';
+      return 'pat';
     case 'AllReduce':
       if (topo.hasNVSwitch) return 'nvls';
       if (topo.kind === 'torus3d' || topo.kind === 'torus2d') return 'pat';
