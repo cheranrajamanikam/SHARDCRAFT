@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { studioHref } from '../../lib/routes';
+import type { StudioQuery } from '../../lib/routes';
 import { CarouselPreview } from './CarouselPreviews';
 
 interface JourneyStep {
@@ -14,7 +15,7 @@ interface JourneyStep {
   bullets: string[];
   tags: string[];
   accent: 'crimson' | 'lime' | 'cyan';
-  studioQuery: Parameters<typeof studioHref>[0];
+  studioQuery: StudioQuery;
   previewLabel: string;
 }
 

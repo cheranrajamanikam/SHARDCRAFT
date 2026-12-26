@@ -201,7 +201,7 @@ describe('Studio command bar', () => {
     await waitFor(() => expect(clickSpy).toHaveBeenCalledTimes(1));
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(clickSpy.mock.instances[0]).toBeInstanceOf(HTMLAnchorElement);
-    const anchor = clickSpy.mock.instances[0] as HTMLAnchorElement;
+    const anchor = clickSpy.mock.instances[0] as unknown as HTMLAnchorElement;
     expect(anchor.download).toBe('shardcraft-llama-405b-nvl72-pat.perfetto.json');
     expect(anchor.href).toBe('blob:shardcraft-trace');
     expect(document.querySelector('a[download]')).toBeNull();
